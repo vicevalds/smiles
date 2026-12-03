@@ -1,9 +1,12 @@
 ---
 import CameraButton from '@/components/CameraButton.astro'
+
+type Props = { disabled?: boolean }
+const { disabled = false } = Astro.props
 ---
 
 <li class="flex items-center gap-2">
-	<button id="camera-mode-toggle" type="button" aria-pressed="false" class="cursor-pointer font-semibold text-gray-400 transition-colors hover:text-black aria-pressed:text-black">Camera Mode</button>
+	<button id="camera-mode-toggle" type="button" disabled={disabled} aria-pressed="false" class="cursor-pointer font-semibold text-gray-400 transition-colors enabled:hover:text-black disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:text-black">Camera Mode</button>
 	<span id="camera-controls" class="ml-auto inline-flex items-center gap-2 hidden:hidden" hidden>
 		<CameraButton id="camera-export" icon="camera" label="Export first three rows as PNG" />
 		<CameraButton id="camera-visibility" label="Hide marked cells" />

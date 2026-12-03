@@ -29,7 +29,7 @@ const views = [
 	<ul class="flex flex-col gap-1">
 		{sections.map(({ page, href, label }) => (
 			<>
-				{page === 'about' && <CameraMode />}
+				{page === 'about' && <CameraMode disabled={active === 'about'} />}
 				<li class="flex items-baseline gap-2">
 					<a {href} aria-current={active === page ? 'page' : undefined} class:list={linkClass(page)}>
 						{label}

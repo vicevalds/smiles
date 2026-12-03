@@ -1,6 +1,6 @@
 document.addEventListener('astro:page-load', () => {
 	const button = document.querySelector<HTMLButtonElement>('#camera-mode-toggle')
-	if (!button) return
+	if (!button || button.disabled) return
 	let mode: { toggle: () => void } | undefined
 	button.addEventListener('click', async () => {
 		button.disabled = true
