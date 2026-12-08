@@ -53,7 +53,35 @@ const initializeViewer = () => {
 
 	const ALLOWED_EXTENSIONS = reinventMode
 		? ['.csv', '.tsv']
-		: ['.smi', '.smiles', '.csv', '.tsv']
+		: ['.smi', '.smiles', '.csv', '.tsv', '.txt']
+
+	type TextFormat = 'smi' | 'csv' | 'tsv'
+	let textFormat: TextFormat | null = null
+	const formatPanel = form.querySelector<HTMLElement>('#txt-format-panel')
+	const formatSelect = form.querySelector<HTMLSelectElement>('#txt-format')
+	const isTextFile = () => !!fileInput.files?.[0] && isAllowedFile(fileInput.files[0], ['.txt'])
+	const setTextFormatOpen = (open: boolean) => {
+		if (!formatPanel) return
+		formatPanel.inert = !open
+		if (open) formatPanel.dataset.open = 'true'
+		else delete formatPanel.dataset.open
+	}
+	const resetTextFormat = () => {
+		textFormat = null
+		setTextFormatOpen(isTextFile())
+		if (formatSelect) formatSelect.value = ''
+	}
+	fileInput.addEventListener('change', resetTextFormat)
+	textarea.addEventListener('input', () => {
+		if (!fileInput.files?.length) resetTextFormat()
+	})
+	formatSelect?.addEventListener('change', () => {
+		if (!formatSelect.value) return
+		textFormat = formatSelect.value as TextFormat
+		setTextFormatOpen(false)
+		fileInput.focus({ preventScroll: true })
+		form.requestSubmit()
+	})
 
 	const applyColumns = () => {
 		gallery.dataset.columns = columns.value
@@ -84,11 +112,12 @@ const initializeViewer = () => {
 		const lines = readRows(text)
 		if (lines.length === 0) return { entries: [], columns: [], stepColumn: null }
 
-		const delimiter = lines[0].includes('\t') ? '\t' : ','
+		const format = isTextFile() ? textFormat : null
+		const delimiter = format === 'tsv' ? '\t' : format === 'csv' ? ',' : lines[0].includes('\t') ? '\t' : ','
 		const header = parseDelimitedLine(lines[0], delimiter)
 		const lower = header.map(normalizedColumn)
 		const smilesIdx = lower.indexOf('smiles')
-		const isTabular = smilesIdx !== -1
+		const isTabular = format !== 'smi' && smilesIdx !== -1
 
 		if (!isTabular) {
 			const entries = lines.map((line) => {
@@ -563,6 +592,11 @@ const initializeViewer = () => {
 
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault()
+		if (isTextFile() && !textFormat) {
+			setTextFormatOpen(true)
+			formatSelect?.focus()
+			return
+		}
 		form.dispatchEvent(new CustomEvent('viewer:clean'))
 		const generation = renderGeneration
 		renderBtn.disabled = true
@@ -572,14 +606,16 @@ const initializeViewer = () => {
 		const file = fileInput.files?.[0]
 		if (file) {
 			if (!isAllowedFile(file, ALLOWED_EXTENSIONS)) {
-				showError(`Allowed files: ${ALLOWED_EXTENSIONS.join(', ')}`)
+				showError(`Allowed files: ${reinventMode ? '.csv, .tsv' : '.smi/.smiles, .csv, .tsv, .txt'}`)
 				fileInput.value = ''
+				resetTextFormat()
 				renderBtn.disabled = false
 				return
 			}
 			if (file.size > MAX_FILE_SIZE) {
 				showError('File too large (max 20 MB).')
 				fileInput.value = ''
+				resetTextFormat()
 				renderBtn.disabled = false
 				return
 			}
@@ -587,8 +623,8 @@ const initializeViewer = () => {
 		}
 		if (generation !== renderGeneration) return
 
-		if (file && isAllowedFile(file, ['.csv', '.tsv'])) {
-			const delimiter = file.name.toLowerCase().endsWith('.tsv') ? '\t' : ','
+		if (file && (isAllowedFile(file, ['.csv', '.tsv']) || (isTextFile() && textFormat !== 'smi'))) {
+			const delimiter = (isTextFile() ? textFormat === 'tsv' : file.name.toLowerCase().endsWith('.tsv')) ? '\t' : ','
 			if (requestSmilesColumn(text, delimiter)) {
 				renderBtn.disabled = false
 				return

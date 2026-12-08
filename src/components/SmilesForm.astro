@@ -53,6 +53,26 @@ const {
 					class="w-full border-2 hover:cursor-pointer hover:file:cursor-pointer border-accent file:p-1 file:bg-accent
 					file:text-black text-gray-500 hover:file:bg-white file:border-r-2 file:border-accent"
 				/>
+				{fileAccept.includes('.txt') && (
+					<div
+						id="txt-format-panel"
+						class="relative invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-[650ms] ease-in-out data-[open=true]:visible data-[open=true]:grid-rows-[1fr] motion-reduce:transition-none"
+						inert
+					>
+						<div class="min-h-0 overflow-hidden">
+							<select
+								id="txt-format"
+								aria-label="Text file separator"
+								class="w-full cursor-pointer border-2 border-t-0 border-accent bg-white p-1 text-gray-500 focus:outline-none focus:border-gray-300"
+							>
+								<option value="" disabled selected>Select separator</option>
+								<option value="tsv">{'sep="\\t"'}</option>
+								<option value="csv">{'sep=","'}</option>
+								<option value="smi">{'sep=""'}</option>
+							</select>
+						</div>
+					</div>
+				)}
 				<SmilesColumnSelect />
 			</div>
 		</FormGroup>
