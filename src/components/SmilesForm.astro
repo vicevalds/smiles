@@ -35,7 +35,7 @@ const {
 			<textarea
 				id="smiles-text"
 				name="smiles-text"
-				rows="9"
+				rows="3"
 				placeholder={placeholderSmiles}
 				class="scrollbar-hover text-md border-2 border-accent p-1 pr-2 overflow-x-auto overflow-y-auto whitespace-nowrap placeholder:whitespace-pre
 					focus:outline-none focus:border-gray-300"
@@ -66,9 +66,9 @@ const {
 								class="w-full cursor-pointer border-2 border-t-0 border-accent bg-white p-1 text-gray-500 focus:outline-none focus:border-gray-300"
 							>
 								<option value="" disabled selected>Select separator</option>
-								<option value="tsv">{'sep="\\t"'}</option>
-								<option value="csv">{'sep=","'}</option>
-								<option value="smi">{'sep=""'}</option>
+								<option value="csv">,</option>
+								<option value="tsv">Tab</option>
+								<option value="smi">No Separator</option>
 							</select>
 						</div>
 					</div>
