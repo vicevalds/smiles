@@ -2,6 +2,12 @@ import { parseDelimitedLine } from './csv'
 
 const PLACEHOLDER = 'Select the SMILES column'
 
+export const findSmilesColumn = (header: string[]) => {
+	const normalized = header.map((column) => column.replace(/^\uFEFF/, '').trim().toLowerCase())
+	const smilesIndex = normalized.indexOf('smiles')
+	return smilesIndex === -1 ? normalized.indexOf('mol.smiles') : smilesIndex
+}
+
 export const bindSmilesColumn = (form: HTMLFormElement, onSelect: (text: string) => void) => {
 	const panel = form.querySelector<HTMLElement>('#smiles-column-panel')!
 	const button = form.querySelector<HTMLButtonElement>('#smiles-column')!
@@ -121,7 +127,7 @@ export const bindSmilesColumn = (form: HTMLFormElement, onSelect: (text: string)
 		const firstLine = /\S[^\r\n]*/.exec(text)
 		if (!firstLine) return false
 		const header = parseDelimitedLine(firstLine[0], delimiter)
-		if (header.some((column) => column.trim().toLowerCase() === 'smiles')) return false
+		if (findSmilesColumn(header) !== -1) return false
 
 		pending = { text, header, delimiter, start: firstLine.index, end: firstLine.index + firstLine[0].length }
 		list.replaceChildren(...header.map((column, index) => {

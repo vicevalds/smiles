@@ -13,7 +13,7 @@ import {
 	withMolecularMassColumn,
 } from './lib/molecular-mass'
 import { getSharedViewerInput, setSharedViewerInput } from './lib/viewer-input'
-import { bindSmilesColumn } from './lib/smiles-column'
+import { bindSmilesColumn, findSmilesColumn } from './lib/smiles-column'
 
 const initializeViewer = () => {
 	const viewerRoot = document.querySelector<HTMLElement>('[data-viewer-mode]')
@@ -116,7 +116,7 @@ const initializeViewer = () => {
 		const delimiter = format === 'tsv' ? '\t' : format === 'csv' ? ',' : lines[0].includes('\t') ? '\t' : ','
 		const header = parseDelimitedLine(lines[0], delimiter)
 		const lower = header.map(normalizedColumn)
-		const smilesIdx = lower.indexOf('smiles')
+		const smilesIdx = findSmilesColumn(header)
 		const isTabular = format !== 'smi' && smilesIdx !== -1
 
 		if (!isTabular) {
