@@ -1,5 +1,5 @@
 const MAX_DISPLAY_VALUES = 6
-export type SortDirection = 'desc' | 'asc'
+export type SortDirection = 'none' | 'desc' | 'asc'
 
 export const bindDisplayValues = (
 	panel: HTMLElement,
@@ -10,7 +10,7 @@ export const bindDisplayValues = (
 	const sortButton = panel.querySelector<HTMLButtonElement>('#sort-btn')!
 	let slots: (string | null)[] = Array(MAX_DISPLAY_VALUES).fill(null)
 	let sortedColumn: string | null = null
-	let sortDirection: SortDirection = 'desc'
+	let sortDirection: SortDirection = 'none'
 	let hasColumns = false
 
 	const update = () => {
@@ -21,7 +21,7 @@ export const bindDisplayValues = (
 			pill.setAttribute('aria-pressed', String(slot !== -1))
 		})
 		sortButton.disabled = slots[0] === null
-		sortButton.textContent = `Sort ${sortDirection === 'desc' ? '↓' : '↑'}`
+		sortButton.textContent = `Sort ${sortDirection === 'none' ? '-' : sortDirection === 'desc' ? '↓' : '↑'}`
 	}
 
 	options.addEventListener('click', (event) => {
@@ -41,7 +41,7 @@ export const bindDisplayValues = (
 
 		if (!sortedColumn || !slots.includes(sortedColumn)) {
 			sortedColumn = slots[0]
-			sortDirection = 'desc'
+			sortDirection = 'none'
 		}
 		update()
 		onChange()
@@ -49,7 +49,7 @@ export const bindDisplayValues = (
 
 	sortButton.addEventListener('click', () => {
 		if (!sortedColumn) return
-		sortDirection = sortDirection === 'desc' ? 'asc' : 'desc'
+		sortDirection = sortDirection === 'none' ? 'desc' : sortDirection === 'desc' ? 'asc' : 'none'
 		update()
 		onChange()
 	})
@@ -75,7 +75,7 @@ export const bindDisplayValues = (
 			slots = Array(MAX_DISPLAY_VALUES).fill(null)
 			slots[0] = columns.includes(defaultColumn ?? '') ? defaultColumn : null
 			sortedColumn = slots[0]
-			sortDirection = 'desc'
+			sortDirection = 'none'
 			options.replaceChildren()
 			for (const column of columns) {
 				const pill = pillTemplate.content.firstElementChild!.cloneNode(true) as HTMLButtonElement

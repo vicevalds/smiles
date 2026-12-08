@@ -314,7 +314,7 @@ const initializeViewer = () => {
 	const computeOrder = (): number[] => {
 		const base = items.map((_, i) => i)
 		const col = display.sortedColumn
-		if (!col) return base
+		if (!col || display.sortDirection === 'none') return base
 		const raw = (i: number) => displayValue(items[i], col).trim()
 		const numeric = base.every((i) => raw(i) === '' || Number.isFinite(parseFloat(raw(i))))
 		const dir = display.sortDirection === 'desc' ? 1 : -1

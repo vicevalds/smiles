@@ -316,7 +316,7 @@ const initializeNNViewer = () => {
 	const visibleNeighbors = (group: QueryGroup) => {
 		const rows = group.neighbors.filter(columnFilters.matches)
 		const column = display.sortedColumn
-		if (!column) return rows
+		if (!column || display.sortDirection === 'none') return rows
 		const raw = (neighbor: Neighbor) => displayValue(neighbor, column).trim()
 		const numeric = rows.every((neighbor) => raw(neighbor) === '' || Number.isFinite(Number(raw(neighbor))))
 		const direction = display.sortDirection === 'desc' ? 1 : -1
