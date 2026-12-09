@@ -98,6 +98,7 @@ const isReinvent = mode === 'reinvent'
   --caption-height: calc(2.25rem * var(--card-row-count));
   --card-width: calc((100cqw - (var(--column-count) - 1) * 1rem) / var(--column-count));
   inline-size: calc(100% + 0.5rem);
+  padding-inline-end: 0;
   max-height: min(100%, calc(
     (var(--card-width) + var(--caption-height)) * var(--visible-row-count) +
     (var(--visible-row-count) - 1) * 1rem

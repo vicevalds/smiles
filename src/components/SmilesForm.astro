@@ -139,9 +139,10 @@ const {
 
 	<FormGroup id="display-panel" hidden>
 		<span class="font-semibold">Display Value</span>
+		<!-- Keep the scrollbar's overflow area above the adjacent workspace so it receives hover and pointer events. -->
 		<div
 			id="column-options"
-			class="scrollbar-hover flex flex-wrap text-sm gap-2 max-h-48 overflow-y-auto w-[calc(100%+0.5rem)] [scrollbar-gutter:stable]"
+			class="scrollbar-hover relative z-10 flex flex-wrap text-sm gap-2 max-h-[calc(117px+2rem)] overflow-y-auto w-[calc(100%+0.5rem)] [scrollbar-gutter:stable]"
 			role="group"
 		></div>
 		<template id="pill-template">
