@@ -71,7 +71,7 @@ async function drawCard(ctx: CanvasRenderingContext2D, card: HTMLElement) {
 	ctx.lineTo(captionRect.right, captionRect.top)
 	ctx.lineWidth = 1
 	ctx.stroke()
-	for (const span of caption.querySelectorAll('span')) {
+	for (const span of caption.querySelectorAll('[data-card-value]')) {
 		if (!span.getClientRects().length) continue
 		const box = span.getBoundingClientRect()
 		const textStyle = getComputedStyle(span)

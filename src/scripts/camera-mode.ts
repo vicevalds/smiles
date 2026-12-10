@@ -24,6 +24,7 @@ export function initializeCameraMode(toggle: HTMLButtonElement) {
 
 	const refresh = () => {
 		controls.hidden = !active
+		gallery.dataset.cameraActive = String(active)
 		toggle.setAttribute('aria-pressed', String(active))
 		setToggle(visibility, concealed, concealed ? 'Show marked cells' : 'Hide marked cells')
 		for (const card of cards()) {

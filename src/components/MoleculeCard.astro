@@ -50,17 +50,53 @@ const {
 			<figcaption
 				class="h-9 border-t border-accent-2 font-mono text-xs group-data-[display-rows='2']:h-18 group-data-[display-rows='3']:h-27 group-data-[variant=cutoff]:border-accent"
 			>
+				<button
+					type="button"
+					data-card-highlight
+					aria-label="Highlight card"
+					aria-pressed="false"
+					class="block h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+				>
 				{[
 					'flex h-[35px]',
 					"hidden h-9 group-data-[display-rows='2']:flex group-data-[display-rows='3']:flex",
 					"hidden h-9 group-data-[display-rows='3']:flex",
 				].map((rowClass, row) => (
-					<div class:list={['items-center gap-2 px-2', rowClass]}>
+					<span class:list={['items-center gap-2 px-2', rowClass]}>
 						<span data-card-value={row * 2} class="min-w-0 flex-1 truncate"></span>
 						<span data-card-value={row * 2 + 1} class="shrink-0 tabular-nums text-gray-600"></span>
-					</div>
+					</span>
 				))}
+				</button>
 			</figcaption>
 		</figure>
 	</li>
 </template>
+
+<script>
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element)) return
+		const button = event.target.closest<HTMLButtonElement>('[data-card-highlight]')
+		const card = button?.closest('li')
+		if (!button || !card) return
+		const highlighted = button.getAttribute('aria-pressed') !== 'true'
+		button.setAttribute('aria-pressed', String(highlighted))
+		card.dataset.cardHighlighted = String(highlighted)
+	})
+</script>
+
+<style>
+	:global(#gallery[data-camera-active='true'] [data-copy-button]) {
+		display: none;
+	}
+
+	li[data-card-highlighted='true'],
+	li[data-card-highlighted='true'] figcaption {
+		border-color: var(--accent);
+	}
+
+	li[data-card-highlighted='false'],
+	li[data-card-highlighted='false'] figcaption {
+		border-color: var(--accent-2);
+	}
+</style>
