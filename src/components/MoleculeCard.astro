@@ -15,8 +15,9 @@ const {
 
 <template id="card-template">
 	<li
+		data-molecule-card
 		class:list={[
-			'group flex flex-col overflow-hidden border-2 border-accent-2 data-[variant=cutoff]:border-accent',
+			'group flex cursor-pointer flex-col overflow-hidden border-2 border-accent-2 data-[variant=cutoff]:border-accent',
 			'hidden:hidden [&[draggable=true]]:cursor-grab data-[camera-marked=true]:border-dashed data-[dragging=true]:cursor-grabbing data-[dragging=true]:opacity-40 data-[camera-export=true]:[content-visibility:visible]',
 			virtualized && '[content-visibility:auto] [contain-intrinsic-size:auto_260px] data-[display-rows=2]:[contain-intrinsic-size:auto_296px] data-[display-rows=3]:[contain-intrinsic-size:auto_332px]',
 		]}
@@ -76,8 +77,10 @@ const {
 <script>
 	document.addEventListener('click', (event) => {
 		if (!(event.target instanceof Element)) return
-		const button = event.target.closest<HTMLButtonElement>('[data-card-highlight]')
-		const card = button?.closest('li')
+		const control = event.target.closest('button, a, input, select, textarea')
+		if (control && !control.matches('[data-card-highlight]')) return
+		const card = event.target.closest<HTMLElement>('[data-molecule-card]')
+		const button = card?.querySelector<HTMLButtonElement>('[data-card-highlight]')
 		if (!button || !card) return
 		const highlighted = button.getAttribute('aria-pressed') !== 'true'
 		button.setAttribute('aria-pressed', String(highlighted))
@@ -94,8 +97,8 @@ const {
 	}
 	li:hover :global([data-copy-button]),
 	li:hover :global([data-camera-eye]),
-	li:focus-within :global([data-copy-button]),
-	li:focus-within :global([data-camera-eye]) {
+	li:has(:focus-visible) :global([data-copy-button]),
+	li:has(:focus-visible) :global([data-camera-eye]) {
 		opacity: 1;
 		pointer-events: auto;
 	}
