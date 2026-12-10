@@ -36,6 +36,7 @@ const initializeViewer = () => {
 	const cardTemplate = document.querySelector<HTMLTemplateElement>('#card-template')!
 	const pillTemplate = document.querySelector<HTMLTemplateElement>('#pill-template')!
 	const displayPanel = document.querySelector<HTMLDivElement>('#display-panel')!
+	const sortPanel = document.querySelector<HTMLDivElement>('#sort-panel')!
 	const columnFiltersPanel = document.querySelector<HTMLDivElement>('#column-filters')!
 	const setIdPanel = document.querySelector<HTMLDivElement>('#set-id')
 	const setIdSelect = document.querySelector<HTMLSelectElement>('#set-id-column')
@@ -85,6 +86,7 @@ const initializeViewer = () => {
 
 	const applyColumns = () => {
 		gallery.dataset.columns = columns.value
+		gallery.style.setProperty('--column-count', columns.value)
 		columnsValue.textContent = columns.value
 	}
 	columns.addEventListener('input', applyColumns)
@@ -336,6 +338,7 @@ const initializeViewer = () => {
 		)
 		activeOrder = computeOrder().filter((index) => cards.has(index))
 		gallery.dataset.cardRows = display.rowCount
+		gallery.style.setProperty('--card-row-count', display.rowCount)
 		activeOrder.forEach((index, position) => {
 			const card = cards.get(index)!
 			card.dataset.displayRows = display.rowCount
@@ -356,6 +359,7 @@ const initializeViewer = () => {
 	const renderGallery = () => {
 		galleryVersion++
 		gallery.dataset.cardRows = display.rowCount
+		gallery.style.setProperty('--card-row-count', display.rowCount)
 		lazyCards = []
 		cardObserver?.disconnect()
 		const fragment = document.createDocumentFragment()
@@ -401,6 +405,7 @@ const initializeViewer = () => {
 	const populatePanel = (cols: string[], includeMolecularMass = false) => {
 		display.populate(includeMolecularMass ? withMolecularMassColumn(cols) : cols)
 		displayPanel.hidden = view === 'graphs' || !display.hasColumns
+		sortPanel.hidden = displayPanel.hidden
 	}
 
 	const setSummary = (rendered: number) => {
@@ -502,6 +507,7 @@ const initializeViewer = () => {
 		if (graphsSection) graphsSection.hidden = !graphs
 		gallerySection.hidden = graphs
 		displayPanel.hidden = graphs || !display.hasColumns
+		sortPanel.hidden = displayPanel.hidden
 	}
 
 	viewToggle?.addEventListener('click', (event) => {

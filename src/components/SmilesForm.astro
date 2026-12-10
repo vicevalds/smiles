@@ -4,6 +4,7 @@ import FormGroup from '@/components/FormGroup.astro'
 import PillButton from '@/components/PillButton.astro'
 import RangeInput from '@/components/RangeInput.astro'
 import SmilesColumnSelect from '@/components/SmilesColumnSelect.astro'
+import UnderlineSelect from '@/components/UnderlineSelect.astro'
 
 type Props = {
 	placeholderSmiles: string
@@ -142,14 +143,20 @@ const {
 		<!-- Keep the scrollbar's overflow area above the adjacent workspace so it receives hover and pointer events. -->
 		<div
 			id="column-options"
-			class="scrollbar-hover relative z-10 flex flex-wrap text-sm gap-2 max-h-[calc(91px+1.5rem)] overflow-y-auto w-[calc(100%+0.5rem)] [scrollbar-gutter:stable]"
+			class="scrollbar-hover relative z-10 flex flex-wrap text-sm gap-2 max-h-[calc(117px+2rem)] overflow-y-auto w-[calc(100%+var(--scrollbar-gutter,0px))] [scrollbar-gutter:stable]"
 			role="group"
 		></div>
 		<template id="pill-template">
 			<PillButton aria-pressed="false" />
 		</template>
-		<ActionButton id="sort-btn" disabled full>Sort -</ActionButton>
 	</FormGroup>
+	<div id="sort-panel" class="flex items-center gap-2" hidden>
+		<label for="sort-column" class="shrink-0 font-semibold">Sort by</label>
+		<UnderlineSelect id="sort-column" name="sort-column" class="min-w-0 flex-1">
+			<option value=""></option>
+		</UnderlineSelect>
+		<ActionButton id="sort-btn" disabled class="h-[26px] w-7 shrink-0 p-0" aria-label="Sin ordenar" title="Sin ordenar">-</ActionButton>
+	</div>
 	<slot name="form-options" />
 </form>
 

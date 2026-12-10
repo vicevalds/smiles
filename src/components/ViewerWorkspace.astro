@@ -87,16 +87,14 @@ const isReinvent = mode === 'reinvent'
 
 <style>
 #gallery-section[data-gallery-rows] {
-  --visible-row-count: attr(data-gallery-rows type(<number>), 3);
+  --visible-row-count: 3;
   flex: 1;
   min-height: 0;
 }
 
 #gallery-section[data-gallery-rows] #gallery {
-  --column-count: attr(data-columns type(<number>), 5);
-  --card-row-count: attr(data-card-rows type(<number>), 1);
-  --caption-height: calc(2.25rem * var(--card-row-count));
-  --card-width: calc((100cqw - (var(--column-count) - 1) * 1rem) / var(--column-count));
+  --caption-height: calc(2.25rem * var(--card-row-count, 1));
+  --card-width: calc((100cqw - (var(--column-count, 5) - 1) * 1rem) / var(--column-count, 5));
   inline-size: calc(100% + 0.5rem);
   padding-inline-end: 0;
   max-height: min(100%, calc(

@@ -7,7 +7,19 @@ export const bindDisplayValues = (
 	onChange: () => void,
 ) => {
 	const options = panel.querySelector<HTMLElement>('#column-options')!
-	const sortButton = panel.querySelector<HTMLButtonElement>('#sort-btn')!
+	// Match the browser's actual gutter so the pills align with the form edge.
+	const scrollbarObserver = new ResizeObserver(() => {
+		if (options.getClientRects().length === 0) return
+		const gutter = `${options.offsetWidth - options.clientWidth}px`
+		if (options.style.getPropertyValue('--scrollbar-gutter') !== gutter) {
+			options.style.setProperty('--scrollbar-gutter', gutter)
+		}
+	})
+	scrollbarObserver.observe(options)
+	document.addEventListener('astro:before-swap', () => scrollbarObserver.disconnect(), { once: true })
+	const sortPanel = panel.parentElement!.querySelector<HTMLElement>('#sort-panel')!
+	const sortButton = sortPanel.querySelector<HTMLButtonElement>('#sort-btn')!
+	const sortSelect = sortPanel.querySelector<HTMLSelectElement>('#sort-column')!
 	let slots: (string | null)[] = Array(MAX_DISPLAY_VALUES).fill(null)
 	let sortedColumn: string | null = null
 	let sortDirection: SortDirection = 'none'
@@ -20,8 +32,12 @@ export const bindDisplayValues = (
 			else pill.dataset.slot = String(slot)
 			pill.setAttribute('aria-pressed', String(slot !== -1))
 		})
-		sortButton.disabled = slots[0] === null
-		sortButton.textContent = `Sort ${sortDirection === 'none' ? '-' : sortDirection === 'desc' ? '↓' : '↑'}`
+		sortSelect.value = sortedColumn ?? ''
+		sortButton.disabled = sortedColumn === null
+		sortButton.textContent = sortDirection === 'none' ? '-' : sortDirection === 'desc' ? '↓' : '↑'
+		const sortLabel = sortDirection === 'none' ? 'Sin ordenar' : sortDirection === 'desc' ? 'Mayor a menor' : 'Menor a mayor'
+		sortButton.setAttribute('aria-label', sortLabel)
+		sortButton.title = sortLabel
 	}
 
 	options.addEventListener('click', (event) => {
@@ -39,10 +55,13 @@ export const bindDisplayValues = (
 			slots.push(null)
 		}
 
-		if (!sortedColumn || !slots.includes(sortedColumn)) {
-			sortedColumn = slots[0]
-			sortDirection = 'none'
-		}
+		update()
+		onChange()
+	})
+
+	sortSelect.addEventListener('change', () => {
+		sortedColumn = sortSelect.value || null
+		if (!sortedColumn) sortDirection = 'none'
 		update()
 		onChange()
 	})
@@ -76,6 +95,10 @@ export const bindDisplayValues = (
 			slots[0] = columns.includes(defaultColumn ?? '') ? defaultColumn : null
 			sortedColumn = slots[0]
 			sortDirection = 'none'
+			sortSelect.replaceChildren(new Option('', ''))
+			for (const column of columns) {
+				sortSelect.add(new Option(column, column))
+			}
 			options.replaceChildren()
 			for (const column of columns) {
 				const pill = pillTemplate.content.firstElementChild!.cloneNode(true) as HTMLButtonElement
@@ -84,6 +107,7 @@ export const bindDisplayValues = (
 				options.append(pill)
 			}
 			panel.hidden = !hasColumns
+			sortPanel.hidden = !hasColumns
 			update()
 		},
 	}
