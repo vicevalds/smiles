@@ -48,6 +48,18 @@
   }
 }
 
+@media (min-width: 40rem) {
+  html:has([data-app-shell][data-sidebar-collapsed='true']),
+  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover {
+    scrollbar-width: none;
+  }
+
+  html:has([data-app-shell][data-sidebar-collapsed='true'])::-webkit-scrollbar,
+  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @font-face {
   font-family: 'Geist';
   font-style: normal;
