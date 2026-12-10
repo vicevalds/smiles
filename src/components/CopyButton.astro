@@ -27,5 +27,9 @@ const {
 	]}
 	aria-live="polite"
 >
-	<slot>{idleText}</slot>
+	<span class="inline-grid whitespace-pre">
+		<span aria-hidden="true" class="invisible col-start-1 row-start-1">{idleText}</span>
+		<span aria-hidden="true" class="invisible col-start-1 row-start-1">{copiedText}</span>
+		<span data-copy-label class="col-start-1 row-start-1"><slot>{idleText}</slot></span>
+	</span>
 </button>

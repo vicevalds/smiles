@@ -232,6 +232,7 @@ const initializeViewer = () => {
 		const id = cardId(item)
 		setCopyButton(card, '[data-copy-smiles]', item.smiles, 'Copy SMILES')
 		setCopyButton(card, '[data-copy-id]', id, `Copy ID: ${id}`)
+		if (id) setCopyButton(card, '[data-copy-smiles-id]', `${item.smiles} ${id}`, 'Copy SMILES and ID')
 		setCardValues(card, item, false)
 		return card
 	}

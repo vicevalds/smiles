@@ -38,10 +38,11 @@ export const createCopyHandler = () => (event: MouseEvent) => {
 	const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-button]')
 	const value = button?.dataset.copyValue
 	if (!button || value === undefined) return
+	const label = button.querySelector<HTMLElement>('[data-copy-label]') ?? button
 	void copyText(value).then(() => {
-		button.textContent = button.dataset.copySuccessText ?? 'Copied'
+		label.textContent = button.dataset.copySuccessText ?? 'Copied'
 		window.setTimeout(() => {
-			button.textContent = button.dataset.copyIdleText ?? 'Copy'
+			label.textContent = button.dataset.copyIdleText ?? 'Copy'
 		}, 1200)
 	})
 }

@@ -244,6 +244,7 @@ const initializeNNViewer = () => {
 		}
 		setCopyButton(card, '[data-copy-id]', id, `Copy ID: ${id}`)
 		setCopyButton(card, '[data-copy-smiles]', smiles, 'Copy SMILES')
+		if (id) setCopyButton(card, '[data-copy-smiles-id]', `${smiles} ${id}`, 'Copy SMILES and ID')
 		card.dataset.smiles = smiles
 		return card
 	}

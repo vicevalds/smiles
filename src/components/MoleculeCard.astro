@@ -37,7 +37,10 @@ const {
 					class="absolute bottom-1 left-1 z-10 bg-white px-1 font-mono text-[10px] font-semibold leading-4 tabular-nums text-gray-600"
 					hidden
 				></span>
-				<CopyButton data-copy-smiles class="absolute right-1 top-1 z-10" hidden />
+				<div class="absolute right-1 top-1 z-10 flex gap-1">
+					<CopyButton data-copy-smiles-id idleText=" : ) " hidden />
+					<CopyButton data-copy-smiles hidden />
+				</div>
 				<CameraButton data-camera-eye label="Mark cell to hide" class="absolute right-1 bottom-1 z-10 border border-accent-2 bg-white p-px" hidden />
 				<div
 					data-svg
