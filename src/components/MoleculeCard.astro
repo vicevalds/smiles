@@ -86,6 +86,26 @@ const {
 </script>
 
 <style>
+	li :global([data-copy-button]),
+	li :global([data-camera-eye]) {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 150ms ease;
+	}
+	li:hover :global([data-copy-button]),
+	li:hover :global([data-camera-eye]),
+	li:focus-within :global([data-copy-button]),
+	li:focus-within :global([data-camera-eye]) {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		li :global([data-copy-button]),
+		li :global([data-camera-eye]) {
+			transition: none;
+		}
+	}
+
 	:global(#gallery[data-camera-active='true'] [data-copy-button]) {
 		display: none;
 	}

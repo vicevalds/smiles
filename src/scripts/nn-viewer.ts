@@ -288,7 +288,7 @@ const initializeNNViewer = () => {
 		const value = displayValue(neighbor, column, resolveComputed)
 		return value && column === MOLECULAR_MASS_COLUMN ? `${value} Da` : value
 	}
-	const display = bindDisplayValues(displayPanel, pillTemplate, () => renderCurrentQuery())
+	const display = bindDisplayValues(displayPanel, pillTemplate, () => updateDisplayValues())
 	const columnFilters = bindColumnFilters(
 		columnFiltersPanel,
 		() => renderCurrentQuery(),
@@ -299,7 +299,6 @@ const initializeNNViewer = () => {
 		const values = display.slots.map((column) =>
 			column ? formattedDisplayValue(neighbor, column, resolveComputed) : '',
 		)
-		values[0] ||= neighbor.compoundSmiles
 		return values
 	}
 
@@ -307,7 +306,6 @@ const initializeNNViewer = () => {
 		const values = display.slots.map((column) =>
 			column === MOLECULAR_MASS_COLUMN ? molecularMass.format(group.smiles, rdkitModule) : '',
 		)
-		values[0] ||= group.id || group.smiles
 		return values
 	}
 
@@ -331,6 +329,30 @@ const initializeNNViewer = () => {
 				? Number(aValue) - Number(bValue)
 				: aValue.localeCompare(bValue)
 			return comparison === 0 ? a.index - b.index : -comparison * direction
+		})
+	}
+
+	const updateDisplayValues = () => {
+		const group = queryGroups.find((group) => queryKey(group) === currentQueryKey)
+		if (!group) return
+		const query = queryCard.firstElementChild as HTMLLIElement | null
+		if (query) {
+			query.dataset.displayRows = display.rowCount
+			setCardText(query, queryCardValues(group), true)
+		}
+		const cards = new Map(
+			Array.from(gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]'))
+				.map((card) => [Number(card.dataset.itemIndex), card] as const),
+		)
+		activeNeighbors = visibleNeighbors(group)
+		gallery.dataset.cardRows = display.rowCount
+		activeNeighbors.forEach((neighbor, position) => {
+			const card = cards.get(neighbor.index)!
+			card.dataset.displayRows = display.rowCount
+			setCardText(card, neighborCardValues(neighbor), true)
+			if (gallery.children[position] !== card) {
+				gallery.insertBefore(card, gallery.children[position] ?? null)
+			}
 		})
 	}
 
@@ -466,7 +488,7 @@ const initializeNNViewer = () => {
 		svgCache.clear()
 		molecularMass.clear()
 		const displayColumns = withMolecularMassColumn(parsed.displayColumns)
-		display.populate(displayColumns, parsed.tanimotoColumn)
+		display.populate(displayColumns)
 		columnFilters.populate(displayColumns)
 		columnsPanel.hidden = false
 		renderCurrentQuery()

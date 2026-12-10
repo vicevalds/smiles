@@ -1,5 +1,6 @@
 ---
 import CameraMode from '@/components/CameraMode.astro'
+import CameraButton from '@/components/CameraButton.astro'
 
 type Props = {
 	active?: 'smiles' | 'reinvent' | 'nn' | 'about'
@@ -25,7 +26,7 @@ const views = [
 ]
 ---
 
-<nav aria-label="Viewer sections" transition:name="sidebar-nav">
+<nav id="sidebar-navigation" aria-label="Viewer sections" transition:name="sidebar-nav">
 	<ul class="flex flex-col gap-1">
 		{sections.map(({ page, href, label }) => (
 			<>
@@ -49,6 +50,16 @@ const views = [
 								</>
 							))}
 						</div>
+					)}
+					{page === 'about' && active !== 'about' && (
+						<CameraButton
+							id="sidebar-toggle"
+							label="Hide sidebar"
+							aria-pressed="true"
+							aria-expanded="true"
+							aria-controls="sidebar-navigation sidebar-form"
+							class="ml-auto self-center max-sm:hidden"
+						/>
 					)}
 				</li>
 			</>

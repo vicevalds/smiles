@@ -203,7 +203,7 @@ const initializeViewer = () => {
 		const value = displayValue(item, column, resolveComputed)
 		return value && column === MOLECULAR_MASS_COLUMN ? `${value} Da` : value
 	}
-	const display = bindDisplayValues(displayPanel, pillTemplate, () => recompute())
+	const display = bindDisplayValues(displayPanel, pillTemplate, () => updateDisplayValues())
 	const columnFilters = bindColumnFilters(columnFiltersPanel, () => recompute(), displayValue)
 
 	const cardId = (item: Entry) => selectedIdColumn
@@ -214,7 +214,6 @@ const initializeViewer = () => {
 		const values = display.slots.map((column) =>
 			column ? formattedDisplayValue(item, column, resolveComputed) : '',
 		)
-		values[0] ||= (reinventMode ? '' : item.id) || item.smiles
 		setCardText(card, values, true)
 	}
 
@@ -329,6 +328,24 @@ const initializeViewer = () => {
 	}
 
 	let activeOrder: number[] = []
+
+	const updateDisplayValues = () => {
+		const cards = new Map(
+			Array.from(gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]'))
+				.map((card) => [Number(card.dataset.itemIndex), card] as const),
+		)
+		activeOrder = computeOrder().filter((index) => cards.has(index))
+		gallery.dataset.cardRows = display.rowCount
+		activeOrder.forEach((index, position) => {
+			const card = cards.get(index)!
+			card.dataset.displayRows = display.rowCount
+			setCardValues(card, items[index], card.dataset.lazy !== 'true')
+			// Keep the SVG and pending lazy rendering intact; move only if sorting changed.
+			if (gallery.children[position] !== card) {
+				gallery.insertBefore(card, gallery.children[position] ?? null)
+			}
+		})
+	}
 
 	const stepActive = () => reinventMode && !!stepColumn && steps.length > 0
 	const itemInStep = (i: number) =>

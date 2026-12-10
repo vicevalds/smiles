@@ -11,16 +11,19 @@ const isSmiles = viewerMode === 'smiles'
 ---
 
 <main
+	data-app-shell
 	class="flex px-4 py-8 max-sm:min-h-dvh max-sm:flex-col"
 	data-viewer-mode={viewerMode}
 >
 	<aside
+		data-sidebar
 		class:list={[
 			'flex w-80 flex-col self-start max-sm:static max-sm:w-full',
 			!isSmiles && 'sticky top-8',
 		]}
 	>
 		<div
+			data-sidebar-nav
 			class:list={[
 				'bg-white pb-6',
 				isSmiles && 'sticky top-0 z-20 -mt-8 pt-8 max-sm:static max-sm:mt-0 max-sm:pt-0',
@@ -28,11 +31,12 @@ const isSmiles = viewerMode === 'smiles'
 		>
 			<SidebarNav {active} />
 		</div>
-		<div class="max-sm:hidden">
+		<div id="sidebar-form" class="max-sm:hidden">
 			<slot name="sidebar" />
 		</div>
 	</aside>
 	<div
+		data-workspace
 		class:list={[
 			'min-w-0 flex-1 max-sm:hidden',
 			isSmiles && 'sticky top-8 flex h-[calc(100dvh-4rem)] flex-col self-start',
@@ -47,3 +51,98 @@ const isSmiles = viewerMode === 'smiles'
 		</h1>
 	</section>
 </main>
+
+<script>
+	document.addEventListener('astro:page-load', () => {
+		const shell = document.querySelector<HTMLElement>('[data-app-shell]')
+		const toggle = shell?.querySelector<HTMLButtonElement>('#sidebar-toggle')
+		if (!shell || !toggle) return
+		const content = shell.querySelectorAll<HTMLElement>(
+			'#sidebar-form, #sidebar-navigation li > :not(#sidebar-toggle)',
+		)
+		toggle.addEventListener('click', () => {
+			const collapsed = shell.dataset.sidebarCollapsed !== 'true'
+			shell.dataset.sidebarCollapsed = String(collapsed)
+			toggle.setAttribute('aria-expanded', String(!collapsed))
+			toggle.setAttribute('aria-pressed', String(!collapsed))
+			const label = collapsed ? 'Show sidebar' : 'Hide sidebar'
+			toggle.setAttribute('aria-label', label)
+			toggle.title = label
+			content.forEach((element) => { element.inert = collapsed })
+		})
+	})
+</script>
+
+<style>
+	@media (min-width: 40rem) {
+		[data-sidebar] {
+			flex-shrink: 0;
+			z-index: 30;
+			transition: width 300ms ease;
+		}
+		[data-workspace] {
+			flex: 0 0 calc(100% - 20rem);
+			margin-inline: auto;
+		}
+		[data-sidebar-nav], #sidebar-form {
+			width: 20rem;
+		}
+		#sidebar-form,
+		[data-sidebar-nav] :global(li > :not(#sidebar-toggle)) {
+			transition: transform 300ms ease, opacity 300ms ease, visibility 300ms;
+		}
+		[data-sidebar-nav] :global(#sidebar-toggle) {
+			position: relative;
+			z-index: 30;
+			color: var(--color-gray-400);
+			transition: transform 300ms ease, color 150ms ease;
+		}
+		[data-sidebar-nav] :global(#sidebar-toggle:hover) {
+			color: black;
+		}
+		[data-sidebar-nav] :global(#sidebar-toggle::after) {
+			content: '';
+			position: absolute;
+			left: calc(100% + 8px);
+			top: 50%;
+			width: 2px;
+			height: 24px;
+			background: var(--accent-2);
+			transform: translateY(-50%);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 180ms ease;
+		}
+		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle::after) {
+			opacity: 1;
+			transition-delay: 300ms;
+		}
+		[data-sidebar-collapsed='true'] [data-sidebar] {
+			width: 0;
+		}
+		[data-sidebar-collapsed='true'] [data-sidebar-nav] {
+			background: transparent;
+			pointer-events: none;
+		}
+		[data-sidebar-collapsed='true'] #sidebar-form,
+		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(li > :not(#sidebar-toggle)) {
+			transform: translateX(-20rem);
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+		}
+		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle) {
+			transform: translateX(calc(-20rem + 18px));
+			pointer-events: auto;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		[data-sidebar], #sidebar-form,
+		[data-sidebar-nav] :global(li > *),
+		[data-sidebar-nav] :global(#sidebar-toggle::after),
+		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle::after) {
+			transition: none;
+			transition-delay: 0ms;
+		}
+	}
+</style>
