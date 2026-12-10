@@ -53,6 +53,25 @@ const isSmiles = viewerMode === 'smiles'
 </main>
 
 <script>
+	document.addEventListener('keydown', (event) => {
+		if (
+			event.key.toLowerCase() !== 'f' || event.repeat || event.defaultPrevented ||
+			event.isComposing || event.altKey || event.ctrlKey || event.metaKey
+		) return
+		const target = event.target
+		if (
+			target instanceof HTMLInputElement ||
+			target instanceof HTMLTextAreaElement ||
+			target instanceof HTMLSelectElement ||
+			(target instanceof HTMLElement && target.isContentEditable)
+		) return
+		const toggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')
+		if (toggle) {
+			event.preventDefault()
+			toggle.click()
+		}
+	})
+
 	document.addEventListener('astro:page-load', () => {
 		const shell = document.querySelector<HTMLElement>('[data-app-shell]')
 		const toggle = shell?.querySelector<HTMLButtonElement>('#sidebar-toggle')
