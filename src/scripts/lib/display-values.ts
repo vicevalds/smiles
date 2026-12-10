@@ -1,4 +1,4 @@
-const MAX_DISPLAY_VALUES = 6
+const MAX_DISPLAY_VALUES = 8
 export type SortDirection = 'none' | 'desc' | 'asc'
 
 export const bindDisplayValues = (

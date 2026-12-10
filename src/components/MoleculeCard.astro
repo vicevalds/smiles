@@ -19,7 +19,7 @@ const {
 		class:list={[
 			'group flex cursor-pointer flex-col overflow-hidden border-2 border-accent-2 data-[variant=cutoff]:border-accent',
 			'hidden:hidden [&[draggable=true]]:cursor-grab data-[camera-marked=true]:border-dashed data-[dragging=true]:cursor-grabbing data-[dragging=true]:opacity-40 data-[camera-export=true]:[content-visibility:visible]',
-			virtualized && '[content-visibility:auto] [contain-intrinsic-size:auto_260px] data-[display-rows=2]:[contain-intrinsic-size:auto_296px] data-[display-rows=3]:[contain-intrinsic-size:auto_332px]',
+			virtualized && '[content-visibility:auto] [contain-intrinsic-size:auto_260px] data-[display-rows=2]:[contain-intrinsic-size:auto_296px] data-[display-rows=3]:[contain-intrinsic-size:auto_332px] data-[display-rows=4]:[contain-intrinsic-size:auto_368px]',
 		]}
 	>
 		<figure class="flex flex-col">
@@ -49,7 +49,7 @@ const {
 				><span class="text-2xl group-aria-busy:hidden">;(</span></div>
 			</div>
 			<figcaption
-				class="h-9 border-t border-accent-2 font-mono text-xs group-data-[display-rows='2']:h-18 group-data-[display-rows='3']:h-27 group-data-[variant=cutoff]:border-accent"
+				class="h-9 border-t border-accent-2 font-mono text-xs group-data-[display-rows='2']:h-18 group-data-[display-rows='3']:h-27 group-data-[display-rows='4']:h-36 group-data-[variant=cutoff]:border-accent"
 			>
 				<button
 					type="button"
@@ -60,8 +60,9 @@ const {
 				>
 				{[
 					'flex h-[35px]',
-					"hidden h-9 group-data-[display-rows='2']:flex group-data-[display-rows='3']:flex",
-					"hidden h-9 group-data-[display-rows='3']:flex",
+					"hidden h-9 group-data-[display-rows='2']:flex group-data-[display-rows='3']:flex group-data-[display-rows='4']:flex",
+					"hidden h-9 group-data-[display-rows='3']:flex group-data-[display-rows='4']:flex",
+					"hidden h-9 group-data-[display-rows='4']:flex",
 				].map((rowClass, row) => (
 					<span class:list={['items-center gap-2 px-2', rowClass]}>
 						<span data-card-value={row * 2} class="min-w-0 flex-1 truncate"></span>
