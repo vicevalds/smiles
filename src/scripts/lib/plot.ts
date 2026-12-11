@@ -1,8 +1,8 @@
 import * as d3 from 'd3'
 import { createChartTooltip } from './chart-tooltip'
 
-export const PLOT_WIDTH = 360
-export const PLOT_HEIGHT = 280
+const PLOT_WIDTH = 360
+const PLOT_HEIGHT = 280
 export const PLOT_MARGIN = { top: 12, right: 18, bottom: 46, left: 58 }
 export const PLOT_INNER_WIDTH = PLOT_WIDTH - PLOT_MARGIN.left - PLOT_MARGIN.right
 export const PLOT_INNER_HEIGHT = PLOT_HEIGHT - PLOT_MARGIN.top - PLOT_MARGIN.bottom

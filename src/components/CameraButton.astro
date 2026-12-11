@@ -6,7 +6,7 @@ interface Props extends HTMLAttributes<'button'> {
 	label: string
 }
 
-const { icon = 'eye', label, class: className, ...attributes } = Astro.props
+const { icon = 'eye', label, class: className, 'aria-pressed': pressed = icon === 'eye' ? 'false' : undefined, ...attributes } = Astro.props
 ---
 
 <button
@@ -14,7 +14,7 @@ const { icon = 'eye', label, class: className, ...attributes } = Astro.props
 	type="button"
 	title={label}
 	aria-label={label}
-	aria-pressed={icon === 'eye' ? 'false' : undefined}
+	aria-pressed={pressed}
 	class:list={[
 		'group/camera inline-flex cursor-pointer text-gray-400 hover:text-black aria-pressed:text-black disabled:cursor-wait disabled:opacity-40 hidden:hidden',
 		className,

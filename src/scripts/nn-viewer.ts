@@ -1,3 +1,4 @@
+import { sortByValue } from './lib/sort'
 import { bindColumnFilters } from './lib/column-filters'
 import { parseDelimitedLine, readRows } from './lib/csv'
 import { bindDisplayValues } from './lib/display-values'
@@ -18,8 +19,6 @@ import {
 	withMolecularMassColumn,
 } from './lib/molecular-mass'
 
-type CardVariant = 'neighbor' | 'query'
-
 type Neighbor = {
 	queryId: string
 	querySmiles: string
@@ -33,7 +32,6 @@ type Neighbor = {
 type ParsedInput = {
 	rows: Neighbor[]
 	displayColumns: string[]
-	tanimotoColumn: string
 }
 
 type QueryGroup = {
@@ -166,7 +164,7 @@ const initializeNNViewer = () => {
 		if (rows.length === 0) {
 			throw new Error('No rows with query_SMILES and compound_SMILES were found.')
 		}
-		return { rows, displayColumns, tanimotoColumn: header[tanimotoIdx] }
+		return { rows, displayColumns }
 	}
 
 	const queryKey = (group: Pick<QueryGroup, 'id' | 'smiles'>) => `${group.id}\u0000${group.smiles}`
@@ -224,10 +222,8 @@ const initializeNNViewer = () => {
 		values: string[],
 		rank?: number | string,
 		renderSvg = true,
-		variant: CardVariant = 'query',
 	) => {
 		const card = cardTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement
-		card.dataset.variant = variant
 		const svgSlot = card.querySelector<HTMLElement>('[data-svg]')
 		if (renderSvg) {
 			const svg = generateSvg(smiles)
@@ -316,20 +312,7 @@ const initializeNNViewer = () => {
 		const rows = group.neighbors.filter(columnFilters.matches)
 		const column = display.sortedColumn
 		if (!column || display.sortDirection === 'none') return rows
-		const raw = (neighbor: Neighbor) => displayValue(neighbor, column).trim()
-		const numeric = rows.every((neighbor) => raw(neighbor) === '' || Number.isFinite(Number(raw(neighbor))))
-		const direction = display.sortDirection === 'desc' ? 1 : -1
-		return [...rows].sort((a, b) => {
-			const aValue = raw(a)
-			const bValue = raw(b)
-			if (aValue === '' || bValue === '') {
-				return aValue === bValue ? a.index - b.index : aValue === '' ? 1 : -1
-			}
-			const comparison = numeric
-				? Number(aValue) - Number(bValue)
-				: aValue.localeCompare(bValue)
-			return comparison === 0 ? a.index - b.index : -comparison * direction
-		})
+		return sortByValue(rows, (neighbor) => displayValue(neighbor, column), display.sortDirection)
 	}
 
 	const updateDisplayValues = () => {
@@ -345,7 +328,6 @@ const initializeNNViewer = () => {
 				.map((card) => [Number(card.dataset.itemIndex), card] as const),
 		)
 		activeNeighbors = visibleNeighbors(group)
-		gallery.dataset.cardRows = display.rowCount
 		activeNeighbors.forEach((neighbor, position) => {
 			const card = cards.get(neighbor.index)!
 			card.dataset.displayRows = display.rowCount
@@ -430,13 +412,11 @@ const initializeNNViewer = () => {
 				neighborCardValues(neighbor),
 				activeRanks.get(neighbor),
 				false,
-				'neighbor',
 			)
 			card.dataset.itemIndex = String(neighbor.index)
 			cards.push(card)
 			fragment.append(card)
 		}
-		gallery.dataset.cardRows = display.rowCount
 		gallery.scrollTop = 0
 		gallery.replaceChildren(fragment)
 		scheduleSvgRender(cards)
@@ -598,5 +578,3 @@ const initializeNNViewer = () => {
 }
 
 document.addEventListener('astro:page-load', initializeNNViewer)
-
-export {}

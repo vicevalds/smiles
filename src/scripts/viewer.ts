@@ -1,3 +1,4 @@
+import { sortByValue } from './lib/sort'
 import type { ChartEntry } from './lib/line-chart'
 import { bindGraphs } from './lib/graphs'
 import { bindColumnFilters } from './lib/column-filters'
@@ -98,13 +99,13 @@ const initializeViewer = () => {
 		if (!formatSelect.value) return
 		textFormat = formatSelect.value as TextFormat
 		setTextFormatOpen(false)
-		(fileInput.files?.length ? fileInput : textarea).focus({ preventScroll: true })
+		const input = fileInput.files?.length ? fileInput : textarea
+		input.focus({ preventScroll: true })
 		form.requestSubmit()
 	})
 
 	const applyColumns = () => {
 		gallery.dataset.columns = columns.value
-		gallery.style.setProperty('--column-count', columns.value)
 		columnsValue.textContent = columns.value
 	}
 	columns.addEventListener('input', applyColumns)
@@ -347,16 +348,7 @@ const initializeViewer = () => {
 		const base = items.map((_, i) => i)
 		const col = display.sortedColumn
 		if (!col || display.sortDirection === 'none') return base
-		const raw = (i: number) => displayValue(items[i], col).trim()
-		const numeric = base.every((i) => raw(i) === '' || Number.isFinite(parseFloat(raw(i))))
-		const dir = display.sortDirection === 'desc' ? 1 : -1
-		return base.sort((a, b) => {
-			const va = raw(a)
-			const vb = raw(b)
-			if (va === '' || vb === '') return va === vb ? a - b : va === '' ? 1 : -1
-			const c = numeric ? parseFloat(va) - parseFloat(vb) : va.localeCompare(vb)
-			return c === 0 ? a - b : -c * dir
-		})
+		return sortByValue(base, (index) => displayValue(items[index], col), display.sortDirection, parseFloat)
 	}
 
 	let activeOrder: number[] = []
@@ -422,12 +414,10 @@ const initializeViewer = () => {
 		)
 		activeOrder = computeOrder().filter((index) => cards.has(index))
 		gallery.dataset.cardRows = display.rowCount
-		gallery.style.setProperty('--card-row-count', display.rowCount)
 		activeOrder.forEach((index, position) => {
 			const card = cards.get(index)!
 			card.dataset.displayRows = display.rowCount
 			setCardValues(card, items[index], card.dataset.lazy !== 'true')
-			// Keep the SVG and pending lazy rendering intact; move only if sorting changed.
 			if (gallery.children[position] !== card) {
 				gallery.insertBefore(card, gallery.children[position] ?? null)
 			}
@@ -443,7 +433,6 @@ const initializeViewer = () => {
 	const renderGallery = () => {
 		galleryVersion++
 		gallery.dataset.cardRows = display.rowCount
-		gallery.style.setProperty('--card-row-count', display.rowCount)
 		lazyCards = []
 		cardObserver?.disconnect()
 		const fragment = document.createDocumentFragment()
@@ -796,5 +785,3 @@ const initializeViewer = () => {
 }
 
 document.addEventListener('astro:page-load', initializeViewer)
-
-export {}

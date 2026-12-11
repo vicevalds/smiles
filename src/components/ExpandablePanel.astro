@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+type Props = HTMLAttributes<'div'>
+
+const { class: className, ...attributes } = Astro.props
+---
+
+<div
+	{...attributes}
+	class:list={[
+		'relative invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-650 ease-in-out data-[open=true]:visible data-[open=true]:grid-rows-[1fr] motion-reduce:transition-none',
+		className,
+	]}
+	inert
+>
+	<div class="min-h-0 overflow-hidden">
+		<slot />
+	</div>
+	<slot name="overlay" />
+</div>

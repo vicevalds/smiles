@@ -16,21 +16,16 @@ export const createMessageController = (element: HTMLElement) => ({
 	},
 })
 
-export const copyText = async (text: string) => {
+const copyText = async (text: string) => {
 	try {
 		await navigator.clipboard.writeText(text)
 		return
 	} catch {
-		const textarea =
-			document.querySelector<HTMLTextAreaElement>('#clipboard-fallback') ??
-			document.createElement('textarea')
-		const removeAfterCopy = !textarea.isConnected
+		const textarea = document.querySelector<HTMLTextAreaElement>('#clipboard-fallback')!
 		textarea.value = text
-		if (removeAfterCopy) document.body.append(textarea)
 		textarea.select()
 		document.execCommand('copy')
 		textarea.value = ''
-		if (removeAfterCopy) textarea.remove()
 	}
 }
 

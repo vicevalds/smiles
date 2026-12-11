@@ -1,4 +1,5 @@
 ---
+import ExpandablePanel from '@/components/ExpandablePanel.astro'
 import ActionButton from '@/components/ActionButton.astro'
 import FormGroup from '@/components/FormGroup.astro'
 import PillButton from '@/components/PillButton.astro'
@@ -40,7 +41,7 @@ const {
 				rows="3"
 				placeholder={fileAccept.includes('.smi') ? `Only SMILES format, as a example:\n${placeholderSmiles}` : placeholderSmiles}
 				data-example={placeholderSmiles}
-				class="scrollbar-hover text-md border-2 border-accent p-1 pr-2 overflow-x-auto overflow-y-auto whitespace-nowrap placeholder:whitespace-pre
+				class="scrollbar-hover border-2 border-accent p-1 pr-2 overflow-auto whitespace-nowrap placeholder:whitespace-pre
 					focus:outline-none focus:border-gray-300"
 			></textarea>
 			</div>
@@ -58,24 +59,18 @@ const {
 					file:text-black text-gray-500 hover:file:bg-white file:border-r-2 file:border-accent"
 				/>
 				{fileAccept.includes('.txt') && (
-					<div
-						id="txt-format-panel"
-						class="relative invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-[650ms] ease-in-out data-[open=true]:visible data-[open=true]:grid-rows-[1fr] motion-reduce:transition-none"
-						inert
-					>
-						<div class="min-h-0 overflow-hidden">
-							<select
-								id="txt-format"
-								aria-label="Text separator"
-								class="w-full cursor-pointer border-2 border-t-0 border-accent bg-white p-1 text-gray-500 focus:outline-none focus:border-gray-300"
-							>
-								<option value="" disabled selected>Select separator</option>
-								<option value="csv">,</option>
-								<option value="tsv">Tab</option>
-								<option value="smi">Space</option>
-							</select>
-						</div>
-					</div>
+					<ExpandablePanel id="txt-format-panel">
+						<select
+							id="txt-format"
+							aria-label="Text separator"
+							class="w-full cursor-pointer border-2 border-t-0 border-accent bg-white p-1 text-gray-500 focus:outline-none focus:border-gray-300"
+						>
+							<option value="" disabled selected>Select separator</option>
+							<option value="csv">,</option>
+							<option value="tsv">Tab</option>
+							<option value="smi">Space</option>
+						</select>
+					</ExpandablePanel>
 				)}
 				<SmilesColumnSelect />
 			</div>
@@ -101,7 +96,8 @@ const {
 			</ActionButton>
 			<ActionButton
 				id="clean-btn"
-				class="flex-1 !border-accent !bg-white hover:!border-transparent hover:!bg-white"
+				variant="clean"
+				class="flex-1"
 			>
 				Clean
 			</ActionButton>
@@ -118,7 +114,7 @@ const {
 		<p id="form-error" class="text-red-600 mt-2" role="alert" hidden></p>
 		<p
 			id="form-status"
-			class="text-gray-500 tabular-nums transition-opacity [transition-duration:2000ms] ease-out data-[fading=true]:opacity-0 motion-reduce:transition-none"
+			class="text-gray-500 tabular-nums transition-opacity duration-2000 ease-out data-[fading=true]:opacity-0 motion-reduce:transition-none"
 			role="status"
 			aria-live="polite"
 			hidden
@@ -143,10 +139,9 @@ const {
 
 	<FormGroup id="display-panel" hidden>
 		<span class="font-semibold">Display Value</span>
-		<!-- Keep the scrollbar's overflow area above the adjacent workspace so it receives hover and pointer events. -->
 		<div
 			id="column-options"
-			class="scrollbar-hover relative z-10 flex flex-wrap text-sm gap-2 max-h-[calc(117px+2rem)] overflow-y-auto w-[calc(100%+var(--scrollbar-gutter,0px))] [scrollbar-gutter:stable]"
+			class="scrollbar-hover relative z-10 flex flex-wrap text-sm gap-2 max-h-[calc(117px+2rem)] overflow-y-auto w-[calc(100%+attr(data-scrollbar-gutter_px,0px))] [scrollbar-gutter:stable]"
 			role="group"
 		></div>
 		<template id="pill-template">
@@ -158,7 +153,7 @@ const {
 		<UnderlineSelect id="sort-column" name="sort-column" class="min-w-0 flex-1">
 			<option value=""></option>
 		</UnderlineSelect>
-		<ActionButton id="sort-btn" disabled class="flex h-[26px] w-7 shrink-0 items-center justify-center p-0 leading-none" aria-label="Sin ordenar" title="Sin ordenar">-</ActionButton>
+		<ActionButton id="sort-btn" disabled class="flex h-[26px] w-7 shrink-0 items-center justify-center p-0 leading-none" aria-label="Unsorted" title="Unsorted">-</ActionButton>
 	</div>
 	<slot name="form-options" />
 </form>

@@ -55,5 +55,3 @@ const initializeForm = () => {
 }
 
 document.addEventListener('astro:page-load', initializeForm)
-
-export {}

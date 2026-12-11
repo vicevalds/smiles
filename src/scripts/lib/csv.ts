@@ -23,8 +23,6 @@ export const parseDelimitedLine = (line: string, delimiter = ','): string[] => {
 	return cells
 }
 
-export const parseCsvLine = (line: string) => parseDelimitedLine(line)
-
 export const serializeCsv = (rows: string[][]): string =>
 	rows.map((row) => row.map((cell) =>
 		/[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,

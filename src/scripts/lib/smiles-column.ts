@@ -53,7 +53,7 @@ export const bindSmilesColumn = (form: HTMLFormElement, onSelect: (text: string)
 		if (!item) return
 		items.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)))
 		label.textContent = item.textContent
-		label.classList.add('text-black')
+		label.dataset.selected = 'true'
 		close()
 		const { text, header, delimiter, start, end } = pending
 		const columns = header.map((column, i) => i === index ? 'SMILES' : column)
@@ -69,7 +69,7 @@ export const bindSmilesColumn = (form: HTMLFormElement, onSelect: (text: string)
 		button.disabled = true
 		list.replaceChildren()
 		label.textContent = PLACEHOLDER
-		label.classList.remove('text-black')
+		delete label.dataset.selected
 		active = -1
 	}
 
@@ -135,12 +135,11 @@ export const bindSmilesColumn = (form: HTMLFormElement, onSelect: (text: string)
 			item.id = `smiles-column-option-${index}`
 			item.role = 'option'
 			item.setAttribute('aria-selected', 'false')
-			item.className = 'cursor-pointer truncate px-1 py-0.5 text-black data-[active]:bg-accent'
 			item.textContent = column || `Column ${index + 1}`
 			return item
 		}))
 		label.textContent = PLACEHOLDER
-		label.classList.remove('text-black')
+		delete label.dataset.selected
 		active = -1
 		button.disabled = false
 		panel.inert = false

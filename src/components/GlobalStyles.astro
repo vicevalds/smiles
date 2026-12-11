@@ -1,18 +1,12 @@
 <style is:global>
 @import "tailwindcss";
 
-:root {
-  --accent: var(--color-amber-200);
-  --accent-2: var(--color-gray-200);
-}
-
 @theme {
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
+  --color-accent: var(--color-amber-200);
+  --color-accent-2: var(--color-gray-200);
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
 }
-
 
 @layer utilities {
   .scrollbar-hover {
@@ -49,10 +43,6 @@
 }
 
 @media (min-width: 40rem) {
-  html {
-    scrollbar-gutter: stable;
-  }
-
   html:has([data-app-shell][data-sidebar-collapsed='true']),
   [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover {
     scrollbar-color: transparent transparent;

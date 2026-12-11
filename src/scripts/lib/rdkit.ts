@@ -1,6 +1,6 @@
 import { formatMB } from './files'
 
-export type RDKitMol = {
+type RDKitMol = {
 	is_valid: () => boolean
 	get_descriptors: () => string
 	get_svg: (w: number, h: number) => string

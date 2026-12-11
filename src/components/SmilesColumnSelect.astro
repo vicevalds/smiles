@@ -1,35 +1,34 @@
-<div
-	id="smiles-column-panel"
-	class="relative invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-[650ms] ease-in-out data-[open=true]:visible data-[open=true]:grid-rows-[1fr] motion-reduce:transition-none"
-	inert
->
-	<div class="min-h-0 overflow-hidden">
-		<button
-			id="smiles-column"
-			type="button"
-			aria-haspopup="listbox"
-			aria-expanded="false"
-			aria-controls="smiles-column-list"
-			aria-label="Select the SMILES column"
-			class="group/smiles-column flex w-full cursor-pointer items-center justify-between gap-2 border-2 border-t-0 border-accent bg-white p-1 text-left text-gray-500 focus:outline-none focus:border-gray-300 aria-expanded:border-gray-300 disabled:cursor-not-allowed"
-			disabled
+---
+import ExpandablePanel from '@/components/ExpandablePanel.astro'
+---
+
+<ExpandablePanel id="smiles-column-panel">
+	<button
+		id="smiles-column"
+		type="button"
+		aria-haspopup="listbox"
+		aria-expanded="false"
+		aria-controls="smiles-column-list"
+		aria-label="Select the SMILES column"
+		class="group/smiles-column flex w-full cursor-pointer items-center justify-between gap-2 border-2 border-t-0 border-accent bg-white p-1 text-left text-gray-500 focus:outline-none focus:border-gray-300 aria-expanded:border-gray-300 disabled:cursor-not-allowed"
+		disabled
+	>
+		<span data-smiles-column-label class="truncate data-[selected=true]:text-black">Select the SMILES column</span>
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 12 12"
+			class="size-3 shrink-0 transition-transform group-aria-expanded/smiles-column:rotate-180 motion-reduce:transition-none"
 		>
-			<span data-smiles-column-label class="truncate">Select the SMILES column</span>
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 12 12"
-				class="size-3 shrink-0 transition-transform group-aria-expanded/smiles-column:rotate-180 motion-reduce:transition-none"
-			>
-				<path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
-			</svg>
-		</button>
-	</div>
+			<path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+		</svg>
+	</button>
 	<ul
+		slot="overlay"
 		id="smiles-column-list"
 		role="listbox"
 		aria-label="SMILES column"
 		tabindex="-1"
-		class="scrollbar-hover absolute inset-x-0 top-full z-30 max-h-48 shadow-md overflow-y-auto border-2 border-t-0 border-gray-300 bg-white focus:outline-none"
+		class="scrollbar-hover absolute inset-x-0 top-full z-30 max-h-48 shadow-md overflow-y-auto [&>li]:cursor-pointer [&>li]:truncate [&>li]:px-1 [&>li]:py-0.5 [&>li]:text-black [&>li[data-active]]:bg-accent border-2 border-t-0 border-gray-300 bg-white focus:outline-none"
 		hidden
 	></ul>
-</div>
+</ExpandablePanel>

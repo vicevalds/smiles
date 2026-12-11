@@ -26,7 +26,7 @@ const views = [
 ]
 ---
 
-<nav id="sidebar-navigation" aria-label="Viewer sections" transition:name="sidebar-nav">
+<nav class="sm:w-80" id="sidebar-navigation" aria-label="Viewer sections" transition:name="sidebar-nav">
 	<ul class="flex flex-col gap-1">
 		{sections.map(({ page, href, label }) => (
 			<>
@@ -58,7 +58,7 @@ const views = [
 							aria-pressed="true"
 							aria-expanded="true"
 							aria-controls="sidebar-navigation sidebar-form"
-							class="ml-auto self-center max-sm:hidden"
+							class="relative z-30 ml-auto self-center max-sm:hidden sm:aria-pressed:text-gray-400 sm:aria-pressed:hover:text-black sm:transition-[translate,color] sm:duration-[300ms,150ms] sm:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:translate-x-[34px] sm:group-data-[sidebar-collapsed=true]/shell:pointer-events-auto sm:after:pointer-events-none sm:after:absolute sm:after:left-[calc(100%+8px)] sm:after:top-1/2 sm:after:h-6 sm:after:w-0.5 sm:after:-translate-y-1/2 sm:after:bg-accent-2 sm:after:opacity-0 sm:after:transition-opacity sm:after:duration-180 sm:after:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:after:opacity-100 sm:group-data-[sidebar-collapsed=true]/shell:after:delay-300 motion-reduce:transition-none motion-reduce:after:transition-none motion-reduce:after:delay-0"
 						/>
 					)}
 				</li>

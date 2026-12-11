@@ -1,5 +1,5 @@
 const MAX_DISPLAY_VALUES = 8
-export type SortDirection = 'none' | 'desc' | 'asc'
+type SortDirection = 'none' | 'desc' | 'asc'
 
 export const bindDisplayValues = (
 	panel: HTMLElement,
@@ -7,13 +7,9 @@ export const bindDisplayValues = (
 	onChange: () => void,
 ) => {
 	const options = panel.querySelector<HTMLElement>('#column-options')!
-	// Match the browser's actual gutter so the pills align with the form edge.
 	const scrollbarObserver = new ResizeObserver(() => {
 		if (options.getClientRects().length === 0) return
-		const gutter = `${options.offsetWidth - options.clientWidth}px`
-		if (options.style.getPropertyValue('--scrollbar-gutter') !== gutter) {
-			options.style.setProperty('--scrollbar-gutter', gutter)
-		}
+		options.dataset.scrollbarGutter = String(options.offsetWidth - options.clientWidth)
 	})
 	scrollbarObserver.observe(options)
 	document.addEventListener('astro:before-swap', () => scrollbarObserver.disconnect(), { once: true })
@@ -35,7 +31,7 @@ export const bindDisplayValues = (
 		sortSelect.value = sortedColumn ?? ''
 		sortButton.disabled = sortedColumn === null
 		sortButton.textContent = sortDirection === 'none' ? '-' : sortDirection === 'desc' ? '↓' : '↑'
-		const sortLabel = sortDirection === 'none' ? 'Sin ordenar' : sortDirection === 'desc' ? 'Mayor a menor' : 'Menor a mayor'
+		const sortLabel = sortDirection === 'none' ? 'Unsorted' : sortDirection === 'desc' ? 'Descending' : 'Ascending'
 		sortButton.setAttribute('aria-label', sortLabel)
 		sortButton.title = sortLabel
 	}

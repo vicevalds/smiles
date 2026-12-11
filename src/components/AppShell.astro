@@ -12,33 +12,30 @@ const isSmiles = viewerMode === 'smiles'
 
 <main
 	data-app-shell
-	class="flex px-4 py-8 max-sm:min-h-dvh max-sm:flex-col"
+	class="group/shell flex px-4 py-8 max-sm:min-h-dvh max-sm:flex-col"
 	data-viewer-mode={viewerMode}
 >
 	<aside
-		data-sidebar
 		class:list={[
-			'flex w-80 flex-col self-start max-sm:static max-sm:w-full',
+			'flex w-80 flex-col self-start max-sm:static max-sm:w-full sm:z-30 sm:shrink-0 sm:translate-x-0 sm:transition-[translate,margin-right] sm:duration-300 sm:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:-translate-x-84 sm:group-data-[sidebar-collapsed=true]/shell:-mr-80 motion-reduce:transition-none',
 			!isSmiles && 'sticky top-8',
 		]}
 	>
 		<div
-			data-sidebar-nav
 			class:list={[
-				'bg-white pb-6',
+				'bg-white pb-6 sm:group-data-[sidebar-collapsed=true]/shell:pointer-events-none',
 				isSmiles && 'sticky top-0 z-20 -mt-8 pt-8 max-sm:static max-sm:mt-0 max-sm:pt-0',
 			]}
 		>
 			<SidebarNav {active} />
 		</div>
-		<div id="sidebar-form" class="max-sm:hidden">
+		<div id="sidebar-form" class="max-sm:hidden sm:w-80 sm:group-data-[sidebar-collapsed=true]/shell:pointer-events-none">
 			<slot name="sidebar" />
 		</div>
 	</aside>
 	<div
-		data-workspace
 		class:list={[
-			'min-w-0 flex-1 max-sm:hidden',
+			'min-w-0 flex-1 max-sm:hidden sm:mx-auto sm:flex-[0_0_calc(100%-20rem)]',
 			isSmiles && 'sticky top-8 flex h-[calc(100dvh-4rem)] flex-col self-start',
 		]}
 	>
@@ -52,114 +49,4 @@ const isSmiles = viewerMode === 'smiles'
 	</section>
 </main>
 
-<script>
-	document.addEventListener('keydown', (event) => {
-		if (
-			event.key.toLowerCase() !== 'h' || event.repeat || event.defaultPrevented ||
-			event.isComposing || event.altKey || event.ctrlKey || event.metaKey
-		) return
-		const target = event.target
-		if (
-			target instanceof HTMLInputElement ||
-			target instanceof HTMLTextAreaElement ||
-			target instanceof HTMLSelectElement ||
-			(target instanceof HTMLElement && target.isContentEditable)
-		) return
-		const toggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle')
-		if (toggle) {
-			event.preventDefault()
-			toggle.click()
-		}
-	})
-
-	document.addEventListener('astro:page-load', () => {
-		const shell = document.querySelector<HTMLElement>('[data-app-shell]')
-		const toggle = shell?.querySelector<HTMLButtonElement>('#sidebar-toggle')
-		if (!shell || !toggle) return
-		const content = shell.querySelectorAll<HTMLElement>(
-			'#sidebar-form, #sidebar-navigation li > :not(#sidebar-toggle)',
-		)
-		toggle.addEventListener('click', () => {
-			const collapsed = shell.dataset.sidebarCollapsed !== 'true'
-			shell.dataset.sidebarCollapsed = String(collapsed)
-			toggle.setAttribute('aria-expanded', String(!collapsed))
-			toggle.setAttribute('aria-pressed', String(!collapsed))
-			const label = collapsed ? 'Show sidebar' : 'Hide sidebar'
-			toggle.setAttribute('aria-label', label)
-			toggle.title = label
-			content.forEach((element) => { element.inert = collapsed })
-		})
-	})
-</script>
-
-<style>
-	@media (min-width: 40rem) {
-		[data-sidebar] {
-			flex-shrink: 0;
-			z-index: 30;
-			transform: translateX(0);
-			margin-right: 0;
-			transition: transform 300ms ease, margin-right 300ms ease;
-		}
-		[data-workspace] {
-			flex: 0 0 calc(100% - 20rem);
-			margin-inline: auto;
-		}
-		[data-sidebar-nav] {
-			width: 100%;
-		}
-		[data-sidebar-nav] :global(#sidebar-navigation), #sidebar-form {
-			width: 20rem;
-		}
-		[data-sidebar-nav] :global(#sidebar-toggle) {
-			position: relative;
-			z-index: 30;
-			color: var(--color-gray-400);
-			transition: transform 300ms ease, color 150ms ease;
-		}
-		[data-sidebar-nav] :global(#sidebar-toggle:hover) {
-			color: black;
-		}
-		[data-sidebar-nav] :global(#sidebar-toggle::after) {
-			content: '';
-			position: absolute;
-			left: calc(100% + 8px);
-			top: 50%;
-			width: 2px;
-			height: 24px;
-			background: var(--accent-2);
-			transform: translateY(-50%);
-			opacity: 0;
-			pointer-events: none;
-			transition: opacity 180ms ease;
-		}
-		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle::after) {
-			opacity: 1;
-			transition-delay: 300ms;
-		}
-		[data-sidebar-collapsed='true'] [data-sidebar] {
-			transform: translateX(calc(-20rem - 1rem));
-			margin-right: -20rem;
-		}
-		[data-sidebar-collapsed='true'] [data-sidebar-nav] {
-			pointer-events: none;
-		}
-		[data-sidebar-collapsed='true'] #sidebar-form,
-		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(li > :not(#sidebar-toggle)) {
-			pointer-events: none;
-		}
-		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle) {
-			transform: translateX(calc(1rem + 18px));
-			pointer-events: auto;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		[data-sidebar], #sidebar-form,
-		[data-sidebar-nav] :global(li > *),
-		[data-sidebar-nav] :global(#sidebar-toggle::after),
-		[data-sidebar-collapsed='true'] [data-sidebar-nav] :global(#sidebar-toggle::after) {
-			transition: none;
-			transition-delay: 0ms;
-		}
-	}
-</style>
+<script src="@/scripts/app-shell.ts"></script>

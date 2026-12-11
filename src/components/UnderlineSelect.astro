@@ -1,7 +1,7 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
 
-interface Props extends HTMLAttributes<'select'> {}
+type Props = HTMLAttributes<'select'>
 
 const { class: className, ...attributes } = Astro.props
 ---
