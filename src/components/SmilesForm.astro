@@ -33,14 +33,17 @@ const {
 	>
 		<FormGroup class="transition-opacity duration-150 ease-out motion-reduce:transition-none group-data-[dragging=true]/drop-zone:opacity-0">
 			<label for="smiles-text" class="sr-only">Molecule input</label>
+			<div class="flex flex-col">
 			<textarea
 				id="smiles-text"
 				name="smiles-text"
 				rows="3"
-				placeholder={placeholderSmiles}
+				placeholder={fileAccept.includes('.smi') ? `Only SMILES format, as a example:\n${placeholderSmiles}` : placeholderSmiles}
+				data-example={placeholderSmiles}
 				class="scrollbar-hover text-md border-2 border-accent p-1 pr-2 overflow-x-auto overflow-y-auto whitespace-nowrap placeholder:whitespace-pre
 					focus:outline-none focus:border-gray-300"
 			></textarea>
+			</div>
 		</FormGroup>
 
 		<FormGroup class="transition-opacity duration-150 ease-out motion-reduce:transition-none group-data-[dragging=true]/drop-zone:opacity-0">
@@ -63,13 +66,13 @@ const {
 						<div class="min-h-0 overflow-hidden">
 							<select
 								id="txt-format"
-								aria-label="Text file separator"
+								aria-label="Text separator"
 								class="w-full cursor-pointer border-2 border-t-0 border-accent bg-white p-1 text-gray-500 focus:outline-none focus:border-gray-300"
 							>
 								<option value="" disabled selected>Select separator</option>
 								<option value="csv">,</option>
 								<option value="tsv">Tab</option>
-								<option value="smi">No Separator</option>
+								<option value="smi">Space</option>
 							</select>
 						</div>
 					</div>

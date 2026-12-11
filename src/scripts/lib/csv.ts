@@ -25,6 +25,11 @@ export const parseDelimitedLine = (line: string, delimiter = ','): string[] => {
 
 export const parseCsvLine = (line: string) => parseDelimitedLine(line)
 
+export const serializeCsv = (rows: string[][]): string =>
+	rows.map((row) => row.map((cell) =>
+		/[",\r\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell,
+	).join(',')).join('\r\n') + '\r\n'
+
 export const readRows = (text: string) =>
 	text
 		.split(/\r?\n/)

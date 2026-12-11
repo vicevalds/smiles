@@ -63,7 +63,8 @@ export function initializeCameraMode(toggle: HTMLButtonElement) {
 	}, { signal })
 	gallery.addEventListener('dragstart', (event) => {
 		const target = event.target as Element
-		if (!active || target.closest('button')) {
+		const button = target.closest('button')
+		if (!active || (button && !button.matches('[data-card-highlight]'))) {
 			event.preventDefault()
 			return
 		}

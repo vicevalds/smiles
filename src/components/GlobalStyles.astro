@@ -49,14 +49,20 @@
 }
 
 @media (min-width: 40rem) {
-  html:has([data-app-shell][data-sidebar-collapsed='true']),
-  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover {
-    scrollbar-width: none;
+  html {
+    scrollbar-gutter: stable;
   }
 
-  html:has([data-app-shell][data-sidebar-collapsed='true'])::-webkit-scrollbar,
-  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover::-webkit-scrollbar {
-    display: none;
+  html:has([data-app-shell][data-sidebar-collapsed='true']),
+  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover {
+    scrollbar-color: transparent transparent;
+  }
+
+  html:has([data-app-shell][data-sidebar-collapsed='true'])::-webkit-scrollbar-thumb,
+  html:has([data-app-shell][data-sidebar-collapsed='true'])::-webkit-scrollbar-track,
+  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover::-webkit-scrollbar-thumb,
+  [data-app-shell][data-sidebar-collapsed='true'] .scrollbar-hover::-webkit-scrollbar-track {
+    background: transparent;
   }
 }
 

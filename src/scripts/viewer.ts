@@ -1,7 +1,7 @@
 import type { ChartEntry } from './lib/line-chart'
 import { bindGraphs } from './lib/graphs'
 import { bindColumnFilters } from './lib/column-filters'
-import { parseDelimitedLine, readRows } from './lib/csv'
+import { parseDelimitedLine, readRows, serializeCsv } from './lib/csv'
 import { bindDisplayValues } from './lib/display-values'
 import { isAllowedFile, MAX_FILE_SIZE } from './lib/files'
 import { createRDKitLoader, requestIdle, type RDKitModule } from './lib/rdkit'
@@ -23,6 +23,11 @@ const initializeViewer = () => {
 	const textarea = document.querySelector<HTMLTextAreaElement>('#smiles-text')!
 	const fileInput = document.querySelector<HTMLInputElement>('#smiles-file')!
 	const renderBtn = document.querySelector<HTMLButtonElement>('#render-btn')!
+	const exportCsvBtn = form.querySelector<HTMLButtonElement>('#export-csv-btn')
+	const showSelectedBtn = form.querySelector<HTMLButtonElement>('#show-selected-btn')
+	const selectionActions = form.querySelector<HTMLElement>('#selection-actions')
+	const selectedItems = new Set<number>()
+	let showSelected = false
 	const formError = document.querySelector<HTMLParagraphElement>('#form-error')!
 	const formStatus = document.querySelector<HTMLParagraphElement>('#form-status')!
 	const gallery = document.querySelector<HTMLUListElement>('#gallery')!
@@ -61,6 +66,15 @@ const initializeViewer = () => {
 	const formatPanel = form.querySelector<HTMLElement>('#txt-format-panel')
 	const formatSelect = form.querySelector<HTMLSelectElement>('#txt-format')
 	const isTextFile = () => !!fileInput.files?.[0] && isAllowedFile(fileInput.files[0], ['.txt'])
+	const needsTextFormat = () => !!formatSelect && isTextFile()
+	const inputFormat = (): TextFormat | null => {
+		const file = fileInput.files?.[0]
+		if (!file) return reinventMode ? null : 'smi'
+		if (isTextFile()) return textFormat
+		if (isAllowedFile(file, ['.csv'])) return 'csv'
+		if (isAllowedFile(file, ['.tsv'])) return 'tsv'
+		return 'smi'
+	}
 	const setTextFormatOpen = (open: boolean) => {
 		if (!formatPanel) return
 		formatPanel.inert = !open
@@ -69,18 +83,22 @@ const initializeViewer = () => {
 	}
 	const resetTextFormat = () => {
 		textFormat = null
-		setTextFormatOpen(isTextFile())
-		if (formatSelect) formatSelect.value = ''
+		setTextFormatOpen(needsTextFormat())
+		if (formatSelect) formatSelect.value = textFormat ?? ''
 	}
-	fileInput.addEventListener('change', resetTextFormat)
+	fileInput.addEventListener('change', () => {
+		if (fileInput.files?.length) textarea.value = ''
+		resetTextFormat()
+	})
 	textarea.addEventListener('input', () => {
-		if (!fileInput.files?.length) resetTextFormat()
+		fileInput.value = ''
+		resetTextFormat()
 	})
 	formatSelect?.addEventListener('change', () => {
 		if (!formatSelect.value) return
 		textFormat = formatSelect.value as TextFormat
 		setTextFormatOpen(false)
-		fileInput.focus({ preventScroll: true })
+		(fileInput.files?.length ? fileInput : textarea).focus({ preventScroll: true })
 		form.requestSubmit()
 	})
 
@@ -110,11 +128,10 @@ const initializeViewer = () => {
 
 	const normalizedColumn = (column: string) => column.replace(/^\uFEFF/, '').trim().toLowerCase()
 
-	const parseInput = (text: string): Parsed => {
+	const parseInput = (text: string, format = inputFormat()): Parsed => {
 		const lines = readRows(text)
 		if (lines.length === 0) return { entries: [], columns: [], stepColumn: null }
 
-		const format = isTextFile() ? textFormat : null
 		const delimiter = format === 'tsv' ? '\t' : format === 'csv' ? ',' : lines[0].includes('\t') ? '\t' : ','
 		const header = parseDelimitedLine(lines[0], delimiter)
 		const lower = header.map(normalizedColumn)
@@ -212,6 +229,19 @@ const initializeViewer = () => {
 		? (item.props[selectedIdColumn] ?? '')
 		: Object.keys(item.props).length === 0 ? item.id : ''
 
+	const updateCardId = (card: HTMLLIElement, item: Entry) => {
+		const id = cardId(item)
+		for (const selector of ['[data-copy-id]', '[data-copy-smiles-id]']) {
+			const button = card.querySelector<HTMLButtonElement>(selector)
+			if (!button) continue
+			button.hidden = !id
+			delete button.dataset.copyValue
+			button.removeAttribute('aria-label')
+		}
+		setCopyButton(card, '[data-copy-id]', id, `Copy ID: ${id}`)
+		if (id) setCopyButton(card, '[data-copy-smiles-id]', `${item.smiles} ${id}`, 'Copy SMILES and ID')
+	}
+
 	const setCardValues = (card: HTMLLIElement, item: Entry, resolveComputed = true) => {
 		const values = display.slots.map((column) =>
 			column ? formattedDisplayValue(item, column, resolveComputed) : '',
@@ -229,11 +259,11 @@ const initializeViewer = () => {
 			svgEl.setAttribute('aria-label', 'Molecule rendering pending')
 		}
 		card.dataset.itemIndex = String(index)
+		card.dataset.cardHighlighted = String(selectedItems.has(index))
+		card.querySelector('[data-card-highlight]')?.setAttribute('aria-pressed', String(selectedItems.has(index)))
 		card.dataset.lazy = 'true'
-		const id = cardId(item)
 		setCopyButton(card, '[data-copy-smiles]', item.smiles, 'Copy SMILES')
-		setCopyButton(card, '[data-copy-id]', id, `Copy ID: ${id}`)
-		if (id) setCopyButton(card, '[data-copy-smiles-id]', `${item.smiles} ${id}`, 'Copy SMILES and ID')
+		updateCardId(card, item)
 		setCardValues(card, item, false)
 		return card
 	}
@@ -331,6 +361,60 @@ const initializeViewer = () => {
 
 	let activeOrder: number[] = []
 
+	const visibleOrder = () => Array.from(gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]'))
+		.filter((card) => !card.hidden && (!showSelected || selectedItems.has(Number(card.dataset.itemIndex))))
+		.map((card) => Number(card.dataset.itemIndex))
+
+	const syncSelection = () => {
+		const visibleCount = visibleOrder().length
+		if (selectionActions) selectionActions.hidden = items.length === 0
+		if (exportCsvBtn) exportCsvBtn.disabled = visibleCount === 0
+		if (!reinventMode) setSummary(visibleCount)
+		if (showSelectedBtn) {
+			showSelectedBtn.textContent = showSelected ? 'Only selected' : 'All compounds'
+			showSelectedBtn.setAttribute('aria-pressed', String(showSelected))
+		}
+		gallery.dataset.showSelected = String(showSelected)
+	}
+	const selectionObserver = new MutationObserver(syncSelection)
+	selectionObserver.observe(gallery, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] })
+	document.addEventListener('astro:before-swap', () => selectionObserver.disconnect(), { once: true })
+
+	gallery.addEventListener('molecule:selection-change', (event) => {
+		const card = event.target as HTMLLIElement
+		const index = Number(card.dataset.itemIndex)
+		if (card.dataset.cardHighlighted === 'true') selectedItems.add(index)
+		else selectedItems.delete(index)
+		syncSelection()
+	})
+
+	showSelectedBtn?.addEventListener('click', () => {
+		showSelected = !showSelected
+		syncSelection()
+	})
+
+	exportCsvBtn?.addEventListener('click', () => {
+		const exportedOrder = visibleOrder()
+		if (exportedOrder.length === 0) return
+		const propertyColumns = Object.keys(items[0].props)
+		const includeId = propertyColumns.length === 0 && items.some((item) => item.id)
+		const rows = [
+			['SMILES', ...(includeId ? ['ID'] : []), ...propertyColumns],
+			...exportedOrder.map((index) => {
+				const item = items[index]
+				return [item.smiles, ...(includeId ? [item.id] : []), ...propertyColumns.map((column) => item.props[column] ?? '')]
+			}),
+		]
+		const url = URL.createObjectURL(new Blob([serializeCsv(rows)], { type: 'text/csv;charset=utf-8' }))
+		const link = document.createElement('a')
+		link.href = url
+		link.download = 'smiles.csv'
+		document.body.append(link)
+		link.click()
+		link.remove()
+		window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+	})
+
 	const updateDisplayValues = () => {
 		const cards = new Map(
 			Array.from(gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]'))
@@ -382,9 +466,10 @@ const initializeViewer = () => {
 		activeOrder = matchingOrder.filter(itemInStep)
 		setTotals(items.length)
 		if (stepActive()) stepInput.value = String(currentStepIndex + 1)
-		setSummary(reinventMode ? activeOrder.filter(hasValidSmilesState).length : activeOrder.length)
+		if (reinventMode) setSummary(activeOrder.filter(hasValidSmilesState).length)
 		if (reinventMode && items.length > 0) renderSummary.hidden = false
 		renderGallery()
+		syncSelection()
 	}
 
 	const populateSetId = (columns: string[]) => {
@@ -399,7 +484,9 @@ const initializeViewer = () => {
 
 	setIdSelect?.addEventListener('change', () => {
 		selectedIdColumn = setIdSelect.value || null
-		recompute()
+		gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]').forEach((card) => {
+			updateCardId(card, items[Number(card.dataset.itemIndex)])
+		})
 	})
 
 	const populatePanel = (cols: string[], includeMolecularMass = false) => {
@@ -543,15 +630,18 @@ const initializeViewer = () => {
 		applyView()
 	}
 
-	const renderInput = async (text: string) => {
+	const renderInput = async (text: string, format = inputFormat()) => {
 		gallery.dispatchEvent(new Event('camera:reset'))
 		const generation = ++renderGeneration
 		renderBtn.disabled = true
-		const parsed = parseInput(text)
+		const parsed = parseInput(text, format)
 		stepColumn = parsed.stepColumn
 		gallery.replaceChildren()
 		items = []
 		activeOrder = []
+		selectedItems.clear()
+		showSelected = false
+		syncSelection()
 		svgCache.clear()
 		smilesValidityCache.clear()
 		molecularMass.clear()
@@ -616,7 +706,7 @@ const initializeViewer = () => {
 
 	form.addEventListener('submit', async (event) => {
 		event.preventDefault()
-		if (isTextFile() && !textFormat) {
+		if (needsTextFormat() && !textFormat) {
 			setTextFormatOpen(true)
 			formatSelect?.focus()
 			return
@@ -643,12 +733,20 @@ const initializeViewer = () => {
 				renderBtn.disabled = false
 				return
 			}
-			text += '\n' + (await file.text())
+			text = await file.text()
 		}
 		if (generation !== renderGeneration) return
+		if (!file && new Blob([text]).size > MAX_FILE_SIZE) {
+			showError('Text too large (max 20 MB).')
+			renderBtn.disabled = false
+			return
+		}
 
-		if (file && (isAllowedFile(file, ['.csv', '.tsv']) || (isTextFile() && textFormat !== 'smi'))) {
-			const delimiter = (isTextFile() ? textFormat === 'tsv' : file.name.toLowerCase().endsWith('.tsv')) ? '\t' : ','
+		const firstLine = readRows(text)[0] ?? ''
+		const format = inputFormat()
+		const delimiter = format === 'tsv' ? '\t' : format === 'csv' ? ',' : firstLine.includes('\t') ? '\t' : ','
+		const tabular = format === 'csv' || format === 'tsv' || (format === null && parseDelimitedLine(firstLine, delimiter).length > 1)
+		if (tabular) {
 			if (requestSmilesColumn(text, delimiter)) {
 				renderBtn.disabled = false
 				return
@@ -667,6 +765,9 @@ const initializeViewer = () => {
 		gallery.replaceChildren()
 		items = []
 		activeOrder = []
+		selectedItems.clear()
+		showSelected = false
+		syncSelection()
 		svgCache.clear()
 		smilesValidityCache.clear()
 		molecularMass.clear()
@@ -690,7 +791,7 @@ const initializeViewer = () => {
 	const sharedInput = getSharedViewerInput()
 	if (sharedInput) {
 		textarea.value = sharedInput
-		void renderInput(sharedInput)
+		void renderInput(sharedInput, null)
 	}
 }
 

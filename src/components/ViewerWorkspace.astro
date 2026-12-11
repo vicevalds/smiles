@@ -1,5 +1,6 @@
 ---
 import AppShell from '@/components/AppShell.astro'
+import ActionButton from '@/components/ActionButton.astro'
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import ColumnFilters from '@/components/ColumnFilters.astro'
 import GraphTemplates from '@/components/GraphTemplates.astro'
@@ -38,6 +39,16 @@ const isReinvent = mode === 'reinvent'
 			<Fragment slot="form-options">
 				{!isReinvent && <SetId />}
 				<ColumnFilters />
+				{!isReinvent && (
+					<div id="selection-actions" class="flex gap-2" hidden>
+						<ActionButton id="show-selected-btn" aria-pressed="false" class="flex-4 aria-pressed:bg-accent-2">
+							All compounds
+						</ActionButton>
+						<ActionButton id="export-csv-btn" disabled class="flex-1">
+							Export
+						</ActionButton>
+					</div>
+				)}
 			</Fragment>
 		</SmilesForm>
 

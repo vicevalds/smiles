@@ -61,7 +61,7 @@ export const bindDisplayValues = (
 
 	sortSelect.addEventListener('change', () => {
 		sortedColumn = sortSelect.value || null
-		if (!sortedColumn) sortDirection = 'none'
+		sortDirection = sortedColumn ? 'desc' : 'none'
 		update()
 		onChange()
 	})
@@ -94,7 +94,7 @@ export const bindDisplayValues = (
 			slots = Array(MAX_DISPLAY_VALUES).fill(null)
 			slots[0] = columns.includes(defaultColumn ?? '') ? defaultColumn : null
 			sortedColumn = slots[0]
-			sortDirection = 'none'
+			sortDirection = sortedColumn ? 'desc' : 'none'
 			sortSelect.replaceChildren(new Option('', ''))
 			for (const column of columns) {
 				sortSelect.add(new Option(column, column))

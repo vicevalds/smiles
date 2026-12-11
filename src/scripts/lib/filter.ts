@@ -114,6 +114,9 @@ export const bindFilter = (
 
 	toggleButton.addEventListener('click', () => {
 		const next = !enabled
+		if (next && operator !== '==' && !input.value.trim() && !input.validity.badInput) {
+			input.value = input.placeholder
+		}
 		if (next && !commitInput()) {
 			input.focus()
 			return

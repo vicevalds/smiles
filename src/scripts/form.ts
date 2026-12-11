@@ -25,7 +25,7 @@ const initializeForm = () => {
 	syncExampleState()
 
 	renderExample.addEventListener('click', () => {
-		textarea.value = textarea.placeholder
+		textarea.value = textarea.dataset.example ?? textarea.placeholder
 		file.value = ''
 		textarea.dispatchEvent(new Event('input', { bubbles: true }))
 		form.requestSubmit(renderButton)
