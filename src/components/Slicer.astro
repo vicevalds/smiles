@@ -20,7 +20,7 @@ const totalId = `${idPrefix}-total`
 	class:list={['flex min-w-0 items-center gap-2', grow ? 'flex-1' : 'shrink-0']}
 	hidden
 >
-	<label for={inputId} class="inline-flex items-center gap-2 whitespace-nowrap tabular-nums text-gray-500">
+	<label for={inputId} class="inline-flex items-center gap-2 whitespace-nowrap tabular-nums text-accent-3">
 		<span>{label}</span>
 		<span class="inline-flex items-center">
 			<input
@@ -29,7 +29,7 @@ const totalId = `${idPrefix}-total`
 				inputmode="numeric"
 				value="1"
 				class="w-12 border-0 border-b-2 border-accent bg-transparent p-0 text-right font-semibold tabular-nums text-black
-					focus:border-gray-400 focus:outline-none"
+					focus:border-accent-2 focus:outline-none"
 			/>{showTotal && <><span aria-hidden="true">/</span><span id={totalId} class="inline-block w-12 text-left font-semibold text-black">0</span></>}
 		</span>
 	</label>

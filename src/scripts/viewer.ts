@@ -6,7 +6,7 @@ import { parseDelimitedLine, readRows, serializeCsv } from './lib/csv'
 import { bindDisplayValues } from './lib/display-values'
 import { isAllowedFile, MAX_FILE_SIZE } from './lib/files'
 import { createRDKitLoader, requestIdle, type RDKitModule } from './lib/rdkit'
-import { bindHorizontalArrows, createCopyHandler, createMessageController, restrictToDigits, setCardText, setCopyButton } from './lib/dom'
+import { bindHorizontalArrows, createCopyHandler, createMessageController, restrictToDigits, setCardText, setCopyButton, syncGalleryCards } from './lib/dom'
 import { createStatusController } from './lib/status'
 import {
 	MOLECULAR_MASS_COLUMN,
@@ -188,14 +188,7 @@ const initializeViewer = () => {
 			try {
 				const isValid = !!mol?.is_valid()
 				smilesValidityCache.set(smiles, isValid)
-				if (isValid) {
-					svg = mol.get_svg(300, 300)
-					try {
-						molecularMass.cacheDescriptors(smiles, mol.get_descriptors())
-					} catch {
-						molecularMass.cacheDescriptors(smiles, '')
-					}
-				} else molecularMass.cacheDescriptors(smiles, '')
+				if (isValid) svg = mol.get_svg(300, 300)
 			} finally {
 				mol?.delete()
 			}
@@ -214,17 +207,16 @@ const initializeViewer = () => {
 
 	let view: 'viewer' | 'graphs' = 'viewer'
 
-	const displayValue = (item: Entry, column: string, resolveComputed = true) =>
-		column === MOLECULAR_MASS_COLUMN
-			? (resolveComputed ? molecularMass.get(item.smiles, rdkitModule) : '')
-			: (item.props[column] ?? '')
+	const labelValue = (item: Entry, column: string) =>
+		item.props[column] ?? (column === 'ID' ? item.id : '')
 
-	const formattedDisplayValue = (item: Entry, column: string, resolveComputed = true) => {
-		const value = displayValue(item, column, resolveComputed)
-		return value && column === MOLECULAR_MASS_COLUMN ? `${value} Da` : value
-	}
+	const displayValue = (item: Entry, column: string) =>
+		column === MOLECULAR_MASS_COLUMN
+			? molecularMass.get(item.smiles, rdkitModule)
+			: labelValue(item, column)
+
 	const display = bindDisplayValues(displayPanel, pillTemplate, () => updateDisplayValues())
-	const columnFilters = bindColumnFilters(columnFiltersPanel, () => recompute(), displayValue)
+	const columnFilters = bindColumnFilters(columnFiltersPanel, () => recompute(true), displayValue)
 
 	const cardId = (item: Entry) => selectedIdColumn
 		? (item.props[selectedIdColumn] ?? '')
@@ -243,9 +235,9 @@ const initializeViewer = () => {
 		if (id) setCopyButton(card, '[data-copy-smiles-id]', `${item.smiles} ${id}`, 'Copy SMILES and ID')
 	}
 
-	const setCardValues = (card: HTMLLIElement, item: Entry, resolveComputed = true) => {
+	const setCardValues = (card: HTMLLIElement, item: Entry) => {
 		const values = display.slots.map((column) =>
-			column ? formattedDisplayValue(item, column, resolveComputed) : '',
+			column ? labelValue(item, column) : '',
 		)
 		setCardText(card, values, true)
 	}
@@ -265,7 +257,7 @@ const initializeViewer = () => {
 		card.dataset.lazy = 'true'
 		setCopyButton(card, '[data-copy-smiles]', item.smiles, 'Copy SMILES')
 		updateCardId(card, item)
-		setCardValues(card, item, false)
+		setCardValues(card, item)
 		return card
 	}
 
@@ -281,7 +273,6 @@ const initializeViewer = () => {
 		if (!svgEl) return
 
 		const svg = generateSvg(index)
-		setCardValues(card, items[index])
 		svgEl.removeAttribute('aria-label')
 		if (svg) svgEl.innerHTML = svg
 		card.removeAttribute('aria-busy')
@@ -417,7 +408,7 @@ const initializeViewer = () => {
 		activeOrder.forEach((index, position) => {
 			const card = cards.get(index)!
 			card.dataset.displayRows = display.rowCount
-			setCardValues(card, items[index], card.dataset.lazy !== 'true')
+			setCardValues(card, items[index])
 			if (gallery.children[position] !== card) {
 				gallery.insertBefore(card, gallery.children[position] ?? null)
 			}
@@ -449,7 +440,7 @@ const initializeViewer = () => {
 		}
 	}
 
-	const recompute = () => {
+	const recompute = (filterChanged = false) => {
 		const matchingOrder = computeOrder()
 			.filter((index) => columnFilters.matches(items[index]))
 		activeOrder = matchingOrder.filter(itemInStep)
@@ -457,7 +448,14 @@ const initializeViewer = () => {
 		if (stepActive()) stepInput.value = String(currentStepIndex + 1)
 		if (reinventMode) setSummary(activeOrder.filter(hasValidSmilesState).length)
 		if (reinventMode && items.length > 0) renderSummary.hidden = false
-		renderGallery()
+		if (filterChanged) {
+			syncGalleryCards(gallery, activeOrder, (index) => {
+				const card = buildCard(index)
+				if (cardObserver) cardObserver.observe(card)
+				else enqueueCard(card)
+				return card
+			}, (card) => cardObserver?.unobserve(card))
+		} else renderGallery()
 		syncSelection()
 	}
 
@@ -478,10 +476,10 @@ const initializeViewer = () => {
 		})
 	})
 
-	const populatePanel = (cols: string[], includeMolecularMass = false) => {
-		display.populate(includeMolecularMass ? withMolecularMassColumn(cols) : cols)
+	const populatePanel = (cols: string[], sortColumns = cols) => {
+		display.populate(cols, sortColumns)
 		displayPanel.hidden = view === 'graphs' || !display.hasColumns
-		sortPanel.hidden = displayPanel.hidden
+		sortPanel.hidden = view === 'graphs' || sortColumns.length === 0
 	}
 
 	const setSummary = (rendered: number) => {
@@ -583,7 +581,7 @@ const initializeViewer = () => {
 		if (graphsSection) graphsSection.hidden = !graphs
 		gallerySection.hidden = graphs
 		displayPanel.hidden = graphs || !display.hasColumns
-		sortPanel.hidden = displayPanel.hidden
+		sortPanel.hidden = graphs || items.length === 0
 	}
 
 	viewToggle?.addEventListener('click', (event) => {
@@ -675,7 +673,10 @@ const initializeViewer = () => {
 			Object.keys(items[0]?.props ?? {}).find(
 				(column) => column.toLowerCase() === 'smiles_state',
 			) ?? null
-		populatePanel(parsed.columns, true)
+		const labels = parsed.columns.length === 0 && items.some((item) => item.id)
+			? ['ID']
+			: parsed.columns
+		populatePanel(labels, withMolecularMassColumn(labels))
 		columnFilters.populate(withMolecularMassColumn(parsed.columns))
 		populateSetId(parsed.columns)
 		setupStepSlicer()

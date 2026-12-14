@@ -10,7 +10,7 @@ export const withMolecularMassColumn = (columns: string[]) => [
 export class MolecularMassResolver {
 	private readonly cache = new Map<string, string>()
 
-	cacheDescriptors(smiles: string, descriptorsJson: string) {
+	private cacheDescriptors(smiles: string, descriptorsJson: string) {
 		try {
 			const descriptors = JSON.parse(descriptorsJson) as { amw?: unknown }
 			const mass = Number(descriptors.amw)
@@ -39,11 +39,6 @@ export class MolecularMassResolver {
 		} finally {
 			mol?.delete()
 		}
-	}
-
-	format(smiles: string, rdkitModule: RDKitModule | null) {
-		const mass = this.get(smiles, rdkitModule)
-		return mass ? `${mass} Da` : ''
 	}
 
 	delete(smiles: string) {

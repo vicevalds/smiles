@@ -22,7 +22,7 @@ import UnderlineSelect from '@/components/UnderlineSelect.astro'
 					title="Click to switch: >, >=, <, <=, == (value or pattern)"
 					grow={false}
 					padded={false}
-					class="w-12 shrink-0 disabled:cursor-not-allowed disabled:text-gray-400"
+					class="w-12 shrink-0 disabled:cursor-not-allowed"
 					disabled
 				>&gt;</PillButton>
 				<input
@@ -32,9 +32,9 @@ import UnderlineSelect from '@/components/UnderlineSelect.astro'
 					step="any"
 					placeholder="0.0"
 					aria-label="Filter value"
-					class="h-full min-w-0 flex-1 appearance-none border-b-2 border-accent bg-transparent text-right font-semibold tabular-nums text-black placeholder:font-normal placeholder:text-gray-400 disabled:cursor-not-allowed disabled:text-gray-400
+					class="h-full min-w-0 flex-1 appearance-none border-b-2 border-accent bg-transparent text-right font-semibold tabular-nums text-black placeholder:font-normal disabled:cursor-not-allowed disabled:text-accent-2
 						[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none
-						focus:border-gray-400 focus:outline-none"
+						focus:border-accent-2 focus:outline-none"
 					disabled
 				/>
 				<PillButton
@@ -42,7 +42,7 @@ import UnderlineSelect from '@/components/UnderlineSelect.astro'
 					aria-pressed="false"
 					grow={false}
 					padded={false}
-					class="w-16 shrink-0 disabled:cursor-not-allowed disabled:text-gray-400"
+					class="w-16 shrink-0 disabled:cursor-not-allowed"
 					disabled
 				>Off</PillButton>
 			</div>

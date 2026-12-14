@@ -4,8 +4,20 @@
 @theme {
   --color-accent: var(--color-amber-200);
   --color-accent-2: var(--color-gray-200);
+  --color-accent-3: var(--color-gray-700);
+  --color-accent-4: var(--color-gray-400);
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'Geist Mono', monospace;
+}
+
+@layer base {
+  ::selection {
+    background-color: var(--color-accent);
+  }
+
+  ::placeholder {
+    color: var(--color-accent-4);
+  }
 }
 
 @layer utilities {

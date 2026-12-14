@@ -22,13 +22,13 @@ import PillButton from '@/components/PillButton.astro'
 			data-plot
 			class:list={[
 				"p-2 [&_svg]:h-auto [&_svg]:w-full [&_svg]:select-none [&_svg]:font-mono [&_[data-axis-label]]:text-[11px] [&_[data-chart-tip]]:text-[10px] [&_[data-chart-overlay]]:cursor-crosshair",
-				"[&_.chart-root]:text-gray-500 [&_.chart-band]:fill-accent-2 [&_.chart-band]:[fill-opacity:0.25]",
-				"[&_.chart-bar]:fill-accent-2 [&_.chart-bar[data-active=true]]:fill-gray-600",
-				"[&_.chart-line]:fill-none [&_.chart-line]:stroke-gray-600 [&_.chart-line]:stroke-[1.5]",
-				"[&_.chart-point]:fill-gray-600 [&_.chart-point]:[r:2.5] [&_[data-axis-label]]:fill-gray-600 [&_[data-chart-tip]]:fill-gray-600",
-				"[&_.chart-crosshair]:stroke-gray-400 [&_.chart-crosshair]:[stroke-dasharray:3_3]",
-				"[&_.chart-hover-point]:fill-none [&_.chart-hover-point]:[r:4] [&_.chart-hover-point]:stroke-gray-700 [&_.chart-hover-point]:stroke-[1.5]",
-				"[&_.chart-tooltip-bg]:fill-white [&_.chart-tooltip-bg]:[rx:2] [&_.chart-tooltip-bg]:stroke-gray-400",
+				"[&_.chart-root]:text-accent-3 [&_.chart-band]:fill-accent-2 [&_.chart-band]:[fill-opacity:0.25]",
+				"[&_.chart-bar]:fill-accent-2 [&_.chart-bar[data-active=true]]:fill-accent-3",
+				"[&_.chart-line]:fill-none [&_.chart-line]:stroke-accent-3 [&_.chart-line]:stroke-[1.5]",
+				"[&_.chart-point]:fill-accent-3 [&_.chart-point]:[r:2.5] [&_[data-axis-label]]:fill-accent-3 [&_[data-chart-tip]]:fill-accent-3",
+				"[&_.chart-crosshair]:stroke-accent-2 [&_.chart-crosshair]:[stroke-dasharray:3_3]",
+				"[&_.chart-hover-point]:fill-none [&_.chart-hover-point]:[r:4] [&_.chart-hover-point]:stroke-accent-3 [&_.chart-hover-point]:stroke-[1.5]",
+				"[&_.chart-tooltip-bg]:fill-white [&_.chart-tooltip-bg]:[rx:2] [&_.chart-tooltip-bg]:stroke-accent-2",
 				"[&_[data-visible=false]]:hidden [&_[data-chart-tip-box]]:pointer-events-none [&_[data-chart-overlay]]:fill-none [&_[data-chart-overlay]]:[pointer-events:all]",
 			]}
 		></div>
@@ -36,7 +36,7 @@ import PillButton from '@/components/PillButton.astro'
 </template>
 
 <template id="creator-template">
-	<li data-creator class="flex aspect-[9/8] min-h-80 flex-col gap-2 overflow-hidden border-2 border-dashed border-gray-300 p-3 [contain:size]">
+	<li data-creator class="flex aspect-[9/8] min-h-80 flex-col gap-2 overflow-hidden border-2 border-dashed border-accent-2 p-3 [contain:size]">
 		<GraphAxis axis="y" />
 		<GraphAxis axis="x" />
 		<ActionButton data-create disabled class="shrink-0">Create</ActionButton>
@@ -44,5 +44,5 @@ import PillButton from '@/components/PillButton.astro'
 </template>
 
 <template id="plot-empty-template">
-	<p class="text-sm text-gray-500">No data to plot.</p>
+	<p class="text-sm text-accent-3">No data to plot.</p>
 </template>

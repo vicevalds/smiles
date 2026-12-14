@@ -23,10 +23,7 @@ export const bindDisplayValues = (
 
 	const update = () => {
 		options.querySelectorAll<HTMLButtonElement>('[data-column]').forEach((pill) => {
-			const slot = slots.indexOf(pill.dataset.column ?? '')
-			if (slot === -1) delete pill.dataset.slot
-			else pill.dataset.slot = String(slot)
-			pill.setAttribute('aria-pressed', String(slot !== -1))
+			pill.setAttribute('aria-pressed', String(slots.includes(pill.dataset.column ?? '')))
 		})
 		sortSelect.value = sortedColumn ?? ''
 		sortButton.disabled = sortedColumn === null
@@ -74,7 +71,7 @@ export const bindDisplayValues = (
 			return slots
 		},
 		get rowCount() {
-			return String(Math.max(1, Math.ceil(slots.filter((column) => column !== null).length / 2)))
+			return String(Math.ceil(slots.filter((column) => column !== null).length / 2))
 		},
 		get sortedColumn() {
 			return sortedColumn
@@ -85,14 +82,13 @@ export const bindDisplayValues = (
 		get hasColumns() {
 			return hasColumns
 		},
-		populate(columns: string[], defaultColumn: string | null = null) {
+		populate(columns: string[], sortColumns = columns) {
 			hasColumns = columns.length > 0
 			slots = Array(MAX_DISPLAY_VALUES).fill(null)
-			slots[0] = columns.includes(defaultColumn ?? '') ? defaultColumn : null
-			sortedColumn = slots[0]
-			sortDirection = sortedColumn ? 'desc' : 'none'
+			sortedColumn = null
+			sortDirection = 'none'
 			sortSelect.replaceChildren(new Option('', ''))
-			for (const column of columns) {
+			for (const column of sortColumns) {
 				sortSelect.add(new Option(column, column))
 			}
 			options.replaceChildren()
@@ -103,7 +99,7 @@ export const bindDisplayValues = (
 				options.append(pill)
 			}
 			panel.hidden = !hasColumns
-			sortPanel.hidden = !hasColumns
+			sortPanel.hidden = sortColumns.length === 0
 			update()
 		},
 	}

@@ -10,7 +10,7 @@ const { active } = Astro.props
 
 const linkClass = (page: Props['active']) => [
 	'font-semibold transition-colors',
-	active === page ? 'text-black' : 'text-gray-400 hover:text-gray-600',
+	active === page ? 'text-black' : 'text-accent-4 hover:text-accent-3',
 ]
 
 const sections: { page: Props['active']; href: string; label: string }[] = [
@@ -40,12 +40,12 @@ const views = [
 						<div id="view-toggle" class="inline-flex items-center gap-1" role="group" aria-label={`${label} view`}>
 							{views.map(({ id, label: viewLabel }, index) => (
 								<>
-									{index > 0 && <span aria-hidden="true" class="text-gray-400">/</span>}
+									{index > 0 && <span aria-hidden="true" class="text-accent-4">/</span>}
 									<button
 										type="button"
 										data-view={id}
 										aria-pressed={index === 0 ? 'true' : 'false'}
-										class="cursor-pointer font-semibold text-gray-400 transition-colors hover:text-gray-600 aria-pressed:text-black"
+										class="cursor-pointer font-semibold text-accent-4 transition-colors hover:text-accent-3 aria-pressed:text-black"
 									>{page === 'smiles' && id === 'graphs' ? 'Graphs' : viewLabel}</button>
 								</>
 							))}
@@ -58,7 +58,7 @@ const views = [
 							aria-pressed="true"
 							aria-expanded="true"
 							aria-controls="sidebar-navigation sidebar-form"
-							class="relative z-30 ml-auto self-center max-sm:hidden sm:aria-pressed:text-gray-400 sm:aria-pressed:hover:text-black sm:transition-[translate,color] sm:duration-[300ms,150ms] sm:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:translate-x-[34px] sm:group-data-[sidebar-collapsed=true]/shell:pointer-events-auto sm:after:pointer-events-none sm:after:absolute sm:after:left-[calc(100%+8px)] sm:after:top-1/2 sm:after:h-6 sm:after:w-0.5 sm:after:-translate-y-1/2 sm:after:bg-accent-2 sm:after:opacity-0 sm:after:transition-opacity sm:after:duration-180 sm:after:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:after:opacity-100 sm:group-data-[sidebar-collapsed=true]/shell:after:delay-300 motion-reduce:transition-none motion-reduce:after:transition-none motion-reduce:after:delay-0"
+							class="relative z-30 ml-auto text-accent-4 self-center max-sm:hidden sm:aria-pressed:text-accent-4 sm:aria-pressed:hover:text-black sm:transition-[translate,color] sm:duration-[300ms,150ms] sm:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:translate-x-[34px] sm:group-data-[sidebar-collapsed=true]/shell:pointer-events-auto sm:after:pointer-events-none sm:after:absolute sm:after:left-[calc(100%+8px)] sm:after:top-1/2 sm:after:h-6 sm:after:w-0.5 sm:after:-translate-y-1/2 sm:after:bg-accent-4 sm:after:opacity-0 sm:after:transition-opacity sm:after:duration-180 sm:after:ease-[ease] sm:group-data-[sidebar-collapsed=true]/shell:after:opacity-100 sm:group-data-[sidebar-collapsed=true]/shell:after:delay-300 motion-reduce:transition-none motion-reduce:after:transition-none motion-reduce:after:delay-0"
 						/>
 					)}
 				</li>

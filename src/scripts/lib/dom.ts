@@ -1,3 +1,28 @@
+export const syncGalleryCards = (
+	gallery: HTMLUListElement,
+	indices: number[],
+	createCard: (index: number) => HTMLLIElement,
+	onRemove?: (card: HTMLLIElement) => void,
+) => {
+	const keep = new Set(indices)
+	const cards = new Map<number, HTMLLIElement>()
+	for (const card of gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]')) {
+		const index = Number(card.dataset.itemIndex)
+		if (keep.has(index)) cards.set(index, card)
+		else {
+			onRemove?.(card)
+			card.remove()
+		}
+	}
+	let next = gallery.firstElementChild
+	return indices.map((index) => {
+		const card = cards.get(index) ?? createCard(index)
+		if (card !== next) gallery.insertBefore(card, next)
+		next = card.nextElementSibling
+		return card
+	})
+}
+
 export const setCardText = (root: ParentNode, values: string[], titled = false) => {
 	root.querySelectorAll<HTMLElement>('[data-card-value]').forEach((element) => {
 		element.textContent = values[Number(element.dataset.cardValue)] ?? ''

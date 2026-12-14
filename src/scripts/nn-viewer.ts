@@ -11,6 +11,7 @@ import {
 	restrictToDigits,
 	setCardText,
 	setCopyButton,
+	syncGalleryCards,
 } from './lib/dom'
 import { createStatusController } from './lib/status'
 import {
@@ -193,14 +194,7 @@ const initializeNNViewer = () => {
 		let svg = ''
 		const mol = rdkitModule.get_mol(smiles)
 		try {
-			if (mol?.is_valid()) {
-				svg = mol.get_svg(300, 300)
-				try {
-					molecularMass.cacheDescriptors(smiles, mol.get_descriptors())
-				} catch {
-					molecularMass.cacheDescriptors(smiles, '')
-				}
-			} else molecularMass.cacheDescriptors(smiles, '')
+			if (mol?.is_valid()) svg = mol.get_svg(300, 300)
 		} finally {
 			mol?.delete()
 		}
@@ -271,39 +265,20 @@ const initializeNNViewer = () => {
 		for (const card of (event as CustomEvent<HTMLLIElement[]>).detail) paintCardSvg(card)
 	})
 
-	const displayValue = (neighbor: Neighbor, column: string, resolveComputed = true) =>
+	const displayValue = (neighbor: Neighbor, column: string) =>
 		column === MOLECULAR_MASS_COLUMN
-			? (resolveComputed ? molecularMass.get(neighbor.compoundSmiles, rdkitModule) : '')
+			? molecularMass.get(neighbor.compoundSmiles, rdkitModule)
 			: (neighbor.props[column] ?? '')
 
-	const formattedDisplayValue = (
-		neighbor: Neighbor,
-		column: string,
-		resolveComputed = true,
-	) => {
-		const value = displayValue(neighbor, column, resolveComputed)
-		return value && column === MOLECULAR_MASS_COLUMN ? `${value} Da` : value
-	}
 	const display = bindDisplayValues(displayPanel, pillTemplate, () => updateDisplayValues())
 	const columnFilters = bindColumnFilters(
 		columnFiltersPanel,
-		() => renderCurrentQuery(),
+		() => renderCurrentQuery(true),
 		displayValue,
 	)
 
-	const neighborCardValues = (neighbor: Neighbor, resolveComputed = true) => {
-		const values = display.slots.map((column) =>
-			column ? formattedDisplayValue(neighbor, column, resolveComputed) : '',
-		)
-		return values
-	}
-
-	const queryCardValues = (group: QueryGroup) => {
-		const values = display.slots.map((column) =>
-			column === MOLECULAR_MASS_COLUMN ? molecularMass.format(group.smiles, rdkitModule) : '',
-		)
-		return values
-	}
+	const neighborCardValues = (neighbor: Neighbor) =>
+		display.slots.map((column) => column ? neighbor.props[column] ?? '' : '')
 
 	const queryGroupsWithMatches = () =>
 		queryGroups.filter((group) => group.neighbors.some(columnFilters.matches))
@@ -321,7 +296,6 @@ const initializeNNViewer = () => {
 		const query = queryCard.firstElementChild as HTMLLIElement | null
 		if (query) {
 			query.dataset.displayRows = display.rowCount
-			setCardText(query, queryCardValues(group), true)
 		}
 		const cards = new Map(
 			Array.from(gallery.querySelectorAll<HTMLLIElement>(':scope > [data-item-index]'))
@@ -364,7 +338,7 @@ const initializeNNViewer = () => {
 		renderTotal.hidden = queryGroups.length === 0
 	}
 
-	function renderCurrentQuery() {
+	function renderCurrentQuery(filterChanged = false) {
 		if (queryGroups.length === 0) {
 			queryCard.replaceChildren()
 			gallery.replaceChildren()
@@ -397,15 +371,20 @@ const initializeNNViewer = () => {
 			? preservedIndex
 			: Math.min(Math.max(0, currentQueryIndex), matchingQueryGroups.length - 1)
 		const group = matchingQueryGroups[currentQueryIndex]
+		const reuseCards = filterChanged && currentQueryKey === queryKey(group) && !!queryCard.firstElementChild
 		currentQueryKey = queryKey(group)
 		activeNeighbors = visibleNeighbors(group)
 		activeRanks = rankNeighbors(group.neighbors)
 
-		const query = buildCard(group.smiles, group.id, queryCardValues(group))
-		queryCard.replaceChildren(query)
-		const fragment = document.createDocumentFragment()
-		const cards: HTMLLIElement[] = []
-		for (const neighbor of activeNeighbors) {
+		if (!reuseCards) {
+			const query = buildCard(group.smiles, group.id, [])
+			queryCard.replaceChildren(query)
+			gallery.scrollTop = 0
+			gallery.replaceChildren()
+		}
+		const neighbors = new Map(activeNeighbors.map((neighbor) => [neighbor.index, neighbor] as const))
+		const cards = syncGalleryCards(gallery, [...neighbors.keys()], (index) => {
+			const neighbor = neighbors.get(index)!
 			const card = buildCard(
 				neighbor.compoundSmiles,
 				neighbor.compoundId,
@@ -413,12 +392,9 @@ const initializeNNViewer = () => {
 				activeRanks.get(neighbor),
 				false,
 			)
-			card.dataset.itemIndex = String(neighbor.index)
-			cards.push(card)
-			fragment.append(card)
-		}
-		gallery.scrollTop = 0
-		gallery.replaceChildren(fragment)
+			card.dataset.itemIndex = String(index)
+			return card
+		})
 		scheduleSvgRender(cards)
 		querySlicer.hidden = false
 		queryRange.max = String(matchingQueryGroups.length - 1)
@@ -468,7 +444,7 @@ const initializeNNViewer = () => {
 		svgCache.clear()
 		molecularMass.clear()
 		const displayColumns = withMolecularMassColumn(parsed.displayColumns)
-		display.populate(displayColumns)
+		display.populate(parsed.displayColumns, displayColumns)
 		columnFilters.populate(displayColumns)
 		columnsPanel.hidden = false
 		renderCurrentQuery()

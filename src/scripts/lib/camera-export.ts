@@ -65,6 +65,7 @@ async function drawCard(ctx: CanvasRenderingContext2D, card: HTMLElement) {
 		ctx.fillText(';(', rect.left + rect.width / 2 - 8, rect.top + rect.width / 2)
 	}
 	const caption = card.querySelector('figcaption')!
+	if (!caption.getClientRects().length) return
 	const captionRect = caption.getBoundingClientRect()
 	ctx.beginPath()
 	ctx.moveTo(captionRect.left, captionRect.top)

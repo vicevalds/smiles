@@ -40,6 +40,7 @@ export const bindColumnFilters = <T>(
 		const filter: Filter = { select, column: null, control }
 
 		select.addEventListener('change', () => {
+			const wasEnabled = control.enabled
 			filter.column = select.value || null
 			control.reset(filter.column)
 
@@ -49,7 +50,7 @@ export const bindColumnFilters = <T>(
 			}
 			if (!filters.some((item) => item.column === null)) appendFilter()
 			syncOptions()
-			onChange()
+			if (wasEnabled) onChange()
 		})
 
 		filters.push(filter)
